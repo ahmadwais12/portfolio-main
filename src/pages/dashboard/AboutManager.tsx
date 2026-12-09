@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { FileUploadField } from '@/components/FileUploadField';
+import { MultiImageUploadField } from '@/components/dashboard/MultiImageUploadField';
+import { useAboutGallery, saveAboutGallery } from '@/lib/aboutGallery';
 import { getAbout, saveAbout, type AboutData } from '@/lib/store';
 import { toast } from 'sonner';
 import { LocalizedField } from '@/components/dashboard/LocalizedField';
@@ -16,11 +18,16 @@ import { localizedValues, type ContentLanguage } from '@/lib/localization';
 const AboutManager = () => {
   const [data, setData] = useState<AboutData>(getAbout());
   const [saving, setSaving] = useState(false);
+  const gallery = useAboutGallery();
+  const [galleryDraft, setGalleryDraft] = useState<string[] | null>(null);
+  const galleryValue = galleryDraft ?? gallery;
 
   const handleSave = async () => {
     setSaving(true);
     try {
       await saveAbout(data);
+      if (galleryDraft) await saveAboutGallery(galleryDraft);
+      setGalleryDraft(null);
       toast.success('About info saved!');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Unable to save about info');
@@ -77,6 +84,7 @@ const AboutManager = () => {
               <LocalizedField label="Location" value={localizedValues(data, 'location')} onChange={(language, value) => setLocalized('location', language, value)} />
               <FileUploadField label="Resume (PDF)" value={data.resume_url} onChange={url => set('resume_url', url)} bucket="portfolio-assets" prefix="resume" kind="pdf" />
               <FileUploadField label="Profile Image" value={data.avatar_url} onChange={url => set('avatar_url', url)} bucket="profile-images" prefix="avatar" deletePreviousOnReplace />
+              <MultiImageUploadField label="About page images" hint="Upload several images and use the arrows to set their display order." value={galleryValue} onChange={setGalleryDraft} bucket="profile-images" prefix="about-photo" />
             </CardContent>
           </Card>
         </motion.div>

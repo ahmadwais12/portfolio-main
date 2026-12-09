@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageLoader from '@/components/PageLoader';
 import { ProjectsManagerSkeleton } from '@/components/Skeletons';
@@ -39,28 +39,43 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { FileUploadField } from '@/components/FileUploadField';
-import { getProjects, saveProjects, type ProjectItem as Project } from '@/lib/store';
+import { MultiImageUploadField } from '@/components/dashboard/MultiImageUploadField';
+import { getProjectGalleries, saveProjectGalleries, useProjectGalleries, type ProjectGalleries } from '@/lib/projectGalleries';
+import { deletePortfolioFile } from '@/lib/uploads';
+import { getProjects, saveProjects, usePortfolio, type ProjectItem as Project } from '@/lib/store';
 import { toast } from 'sonner';
 import { LocalizedField } from '@/components/dashboard/LocalizedField';
 import { localizedValues, splitLocalizedList, type ContentLanguage } from '@/lib/localization';
 
+const PROJECT_CATEGORIES = [
+  { value: 'web', label: 'Web' },
+  { value: 'mobile', label: 'Mobile App' },
+  { value: 'desktop', label: 'Desktop App' },
+  { value: 'design', label: 'UI/UX Design' },
+  { value: 'e-commerce', label: 'E-commerce' },
+  { value: 'saas', label: 'SaaS' },
+  { value: 'dashboard', label: 'Dashboard' },
+  { value: 'backend', label: 'Backend / API' },
+  { value: 'ai-ml', label: 'AI / Machine Learning' },
+  { value: 'game', label: 'Game' },
+  { value: 'open-source', label: 'Open Source' },
+  { value: 'other', label: 'Other' },
+];
+
+const projectCategoryLabel = (category: string) =>
+  PROJECT_CATEGORIES.find((item) => item.value === category)?.label || category.replace(/[-_]/g, ' ');
+
 const ProjectsManager = () => {
   const [projects, setProjects] = useState<Project[]>(getProjects());
+  const { status: contentStatus } = usePortfolio();
+  useEffect(() => {
+    if (contentStatus === 'ready') setProjects(getProjects());
+  }, [contentStatus]);
   const [saving, setSaving] = useState(false);
-  const persistProjects = async (updated: Project[], message: string) => {
-    setSaving(true);
-    try {
-      await saveProjects(updated);
-      setProjects(updated);
-      toast.success(message);
-      return true;
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Unable to save projects');
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  };
+  const storedGalleries = useProjectGalleries();
+  const [galleries, setGalleries] = useState<ProjectGalleries>(getProjectGalleries());
+  useEffect(() => { setGalleries(storedGalleries); }, [storedGalleries]);
+  const [gallery, setGallery] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -84,27 +99,66 @@ const ProjectsManager = () => {
     ...(language === 'en' && syncBase ? { [field]: field === 'tags' ? splitLocalizedList(value) : value } : {}),
   }));
 
+  const persistGallery = async (id: string, urls: string[], current: ProjectGalleries) => {
+    const next = { ...current };
+    if (urls.length) next[id] = urls;
+    else delete next[id];
+    await saveProjectGalleries(next);
+    return next;
+  };
+
   const handleSave = async () => {
     if (!formData.title?.trim()) { toast.error('Title is required'); return; }
-    const saved = selectedProject?.id
-      ? await persistProjects(projects.map(p => p.id === selectedProject.id ? { ...p, ...formData } as Project : p), 'Project updated successfully')
-      : await persistProjects([{ ...formData as Project, id: crypto.randomUUID() }, ...projects], 'Project created successfully');
-    if (saved) setIsDialogOpen(false);
+    const id = selectedProject?.id ?? crypto.randomUUID();
+    const updated = selectedProject?.id
+      ? projects.map(p => p.id === id ? { ...p, ...formData } as Project : p)
+      : [{ ...formData as Project, id }, ...projects];
+    setSaving(true);
+    try {
+      await saveProjects(updated);
+      setProjects(updated);
+      setGalleries(await persistGallery(id, gallery, galleries));
+      toast.success(selectedProject ? 'Project updated successfully' : 'Project created successfully');
+      setIsDialogOpen(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Unable to save project');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDelete = async () => {
-    if (!selectedProject?.id) return;
-    if (await persistProjects(projects.filter(p => p.id !== selectedProject.id), 'Project deleted successfully')) setIsDeleteDialogOpen(false);
+    const id = selectedProject?.id;
+    if (!id) return;
+    setSaving(true);
+    try {
+      const remaining = projects.filter(p => p.id !== id);
+      await saveProjects(remaining);
+      setProjects(remaining);
+      (galleries[id] ?? []).forEach(url => { void deletePortfolioFile(url, 'portfolio-assets').catch(() => {}); });
+      const next = { ...galleries };
+      delete next[id];
+      await saveProjectGalleries(next);
+      setGalleries(next);
+      toast.success('Project deleted successfully');
+      setIsDeleteDialogOpen(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Unable to delete project');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const openEditDialog = (project: Project) => {
     setSelectedProject(project);
     setFormData(project);
+    setGallery(galleries[project.id] ?? []);
     setIsDialogOpen(true);
   };
 
   const openCreateDialog = () => {
     setSelectedProject(null);
+    setGallery([]);
     setFormData({
       title: '',
       description: '',
@@ -271,7 +325,7 @@ const ProjectsManager = () => {
                           exit={{ scale: 0, rotate: 180 }}
                           className="absolute top-3 right-3"
                         >
-                          <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white border-0 shadow-lg">
+                          <Badge className="bg-gold text-gold-foreground border-0 shadow-lg">
                             <Star className="w-3 h-3 mr-1 fill-current" />
                             Featured
                           </Badge>
@@ -304,6 +358,9 @@ const ProjectsManager = () => {
                     </motion.div>
                   </div>
                   <CardContent className="relative z-10 p-5">
+                    <Badge variant="outline" className="mb-2 border-primary/20 bg-primary/5 text-xs font-medium capitalize text-primary">
+                      {projectCategoryLabel(project.category)}
+                    </Badge>
                     <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">
                       {project.title}
                     </h3>
@@ -379,8 +436,8 @@ const ProjectsManager = () => {
                         <h3 className="font-semibold group-hover:text-primary transition-colors">
                           {project.title}
                         </h3>
-                        <Badge variant="outline" className="text-xs capitalize">
-                          {project.category}
+                        <Badge variant="outline" className="text-xs">
+                          {projectCategoryLabel(project.category)}
                         </Badge>
                       </div>
                       <p className="text-muted-foreground text-sm truncate">
@@ -435,7 +492,7 @@ const ProjectsManager = () => {
 
       {/* Add/Edit Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto glass-card border-0">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-2xl">
               <div className="p-2 rounded-lg bg-gradient-primary">
@@ -451,17 +508,13 @@ const ProjectsManager = () => {
                 <Label className="text-muted-foreground">Category</Label>
                 <Select
                   value={formData.category}
-                  onValueChange={(value: 'web' | 'mobile' | 'design') =>
-                    setFormData({ ...formData, category: value })
-                  }
+                  onValueChange={(value) => setFormData({ ...formData, category: value })}
                 >
                   <SelectTrigger className="glass-card border-0">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="web">Web</SelectItem>
-                    <SelectItem value="mobile">Mobile</SelectItem>
-                    <SelectItem value="design">Design</SelectItem>
+                    {PROJECT_CATEGORIES.map((category) => <SelectItem key={category.value} value={category.value}>{category.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -472,9 +525,18 @@ const ProjectsManager = () => {
             <LocalizedField label="Long Description" value={localizedValues(formData, 'long_description')} onChange={(language, value) => setLocalized('long_description', language, value)} multiline rows={4} placeholder="Detailed project description" />
 
             <FileUploadField
-              label="Project Image"
+              label="Project Image (cover)"
               value={formData.image || ''}
               onChange={(url) => setFormData(prev => ({ ...prev, image: url }))}
+              bucket="portfolio-assets"
+              prefix="project"
+            />
+
+            <MultiImageUploadField
+              label="Gallery Images"
+              hint="Extra images shown after the cover image, in this order."
+              value={gallery}
+              onChange={setGallery}
               bucket="portfolio-assets"
               prefix="project"
             />
@@ -530,7 +592,7 @@ const ProjectsManager = () => {
 
       {/* Delete Confirmation */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent className="glass-card border-0">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-xl">
               <div className="p-2 rounded-lg bg-red-500/20">

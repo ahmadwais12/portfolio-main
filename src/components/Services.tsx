@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Code, Palette, Smartphone, Database, Globe, Shield, Briefcase, ArrowRight } from "lucide-react";
+import { Code, Palette, Smartphone, Database, Globe, Shield, Briefcase, Zap, Sparkles, ArrowRight } from "lucide-react";
 import { SectionHeader, EmptyState } from "@/components/SectionHeader";
 import { usePortfolio } from "@/lib/store";
 import { useUiText } from "@/lib/localization";
 import SectionViewAll from "@/components/SectionViewAll";
+import Card2D from "@/components/Card2D";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Code,
@@ -13,6 +14,9 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Database,
   Globe,
   Shield,
+  Briefcase,
+  Zap,
+  Sparkles,
 };
 
 const Services = () => {
@@ -37,25 +41,29 @@ const Services = () => {
             {services.map((service, i) => {
               const Icon = iconMap[service.icon] ?? Code;
               return (
-                <motion.article
+                <motion.div
                   key={service.id}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.5, delay: Math.min(i * 0.07, 0.3), ease: [0.22, 1, 0.36, 1] }}
-                  className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card/60 p-6 backdrop-blur-sm transition-colors hover:border-gold/40"
+                  transition={{ duration: 0.95, delay: Math.min(i * 0.08, 0.32), ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <span aria-hidden="true" className="pointer-events-none absolute right-5 top-4 text-5xl font-extrabold leading-none text-foreground/[0.06]">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+                  <Card2D
+                    as="article"
+                    className="card-sheen group relative h-full overflow-hidden rounded-2xl border border-border/70 bg-card/60 p-6 shadow-[0_18px_50px_-28px_rgba(0,0,0,0.4)] backdrop-blur-sm hover:border-foreground/30"
+                  >
+                    <span aria-hidden="true" className="pointer-events-none absolute right-5 top-4 text-5xl font-extrabold leading-none text-foreground/[0.06] transition-all duration-500 ease-out group-hover:-translate-y-1 group-hover:text-foreground/[0.12]">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
 
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-900 text-zinc-100 ring-1 ring-white/10">
-                    <Icon className="h-6 w-6" />
-                  </div>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-foreground text-background shadow-[0_12px_28px_-14px_rgba(0,0,0,0.45)] ring-1 ring-border/40 transition-transform duration-500 ease-out group-hover:-rotate-3 group-hover:scale-110">
+                      <Icon className="h-6 w-6" />
+                    </div>
 
-                  <h3 className="mt-7 text-xl font-bold tracking-tight text-gold">{service.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{service.description}</p>
-                </motion.article>
+                    <h3 className="mt-7 text-xl font-bold tracking-tight text-gold transition-transform duration-300 ease-out group-hover:translate-x-0.5">{service.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground transition-colors duration-300 group-hover:text-foreground/75">{service.description}</p>
+                  </Card2D>
+                </motion.div>
               );
             })}
           </div>
@@ -65,7 +73,7 @@ const Services = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.55 }}
+          transition={{ duration: 0.95 }}
           className="mx-auto mt-12 flex max-w-6xl flex-col items-start justify-between gap-5 rounded-2xl border border-border/70 bg-card/60 p-7 backdrop-blur-sm md:flex-row md:items-center"
         >
           <div>

@@ -13,7 +13,6 @@ import ResumePage from "./pages/ResumePage";
 import TestimonialsPage from "./pages/TestimonialsPage";
 import ContactPage from "./pages/ContactPage";
 import AdminLogin from "./pages/dashboard/AdminLogin";
-import CreateUser from "./pages/dashboard/CreateUser";
 import DashboardLayout from "./pages/dashboard/DashboardLayout";
 import DashboardHome from "./pages/dashboard/DashboardHome";
 import ProjectsManager from "./pages/dashboard/ProjectsManager";
@@ -45,11 +44,11 @@ const App = () => (
           <Route path="/skills" element={<SkillsPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:projectId" element={<ProjectsPage />} />
           <Route path="/resume" element={<ResumePage />} />
           <Route path="/testimonials" element={<TestimonialsPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/admin" element={<AdminLogin onLogin={() => { window.location.href = '/dashboard'; }} />} />
-          <Route path="/admin/create-user" element={<CreateUser />} />
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<DashboardHome />} />
             <Route path="projects" element={<ProjectsManager />} />

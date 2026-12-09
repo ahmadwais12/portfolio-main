@@ -14,7 +14,7 @@ const yearOf = (period: string, index: 0 | -1 = 0) => {
   return index === 0 ? years[0] : years[years.length - 1];
 };
 
-const Resume = () => {
+const Resume = ({ standalone = false }: { standalone?: boolean }) => {
   const { resume, about } = usePortfolio();
   const t = useUiText();
   const currentYear = new Date().getFullYear();
@@ -24,8 +24,6 @@ const Resume = () => {
       href={about.resume_url}
       onClick={() => void trackAnalyticsEvent("resume_download_click")}
       download={`${(about.full_name || "Resume").replace(/ /g, "_")}_Resume.pdf`}
-      target="_blank"
-      rel="noopener noreferrer"
       className="inline-flex h-11 items-center gap-2 rounded-full border border-border/70 bg-card/60 px-5 text-sm font-semibold text-foreground/80 backdrop-blur-sm transition-colors hover:border-gold/50 hover:text-gold"
     >
       <Download className="h-4 w-4" />
@@ -49,7 +47,7 @@ const Resume = () => {
           <EmptyState icon={FileText} title={t("resume.emptyTitle", "No resume entries yet")} description={t("resume.emptyDescription", "Work, education and certifications added from the dashboard will appear here.")} />
         ) : (
           <>
-            <div className="mx-auto max-w-5xl">
+            <div className={`mx-auto max-w-6xl ${standalone ? "grid gap-5 sm:grid-cols-2" : ""}`}>
               {resume.map((item, index) => {
                 const startYear = yearOf(item.period);
                 const endYear = yearOf(item.period, -1);
@@ -63,22 +61,25 @@ const Resume = () => {
                     initial={{ opacity: 0, y: 22 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-60px" }}
-                    transition={{ duration: 0.5, delay: Math.min(index * 0.08, 0.3), ease: [0.22, 1, 0.36, 1] }}
-                    className="relative grid gap-4 pb-10 md:grid-cols-[170px_40px_1fr] md:gap-0"
+                    transition={{ duration: 0.95, delay: Math.min(index * 0.09, 0.32), ease: [0.22, 1, 0.36, 1] }}
+                    className={standalone
+                      ? "group relative h-full rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-gold/40 hover:shadow-lg sm:p-6"
+                      : "relative grid gap-4 pb-10 md:grid-cols-[170px_40px_1fr] md:gap-0"}
                   >
-                    <div className="md:pr-6 md:text-right">
+                    {!standalone && <div className="md:pr-6 md:text-right">
                       <p className="text-3xl font-extrabold leading-none text-gold sm:text-4xl">
                         {startYear ?? t("resume.experience", "Experience")}
                       </p>
                       <p className="mt-2 text-xs text-muted-foreground">{item.period}</p>
-                    </div>
+                    </div>}
 
-                    <div className="relative hidden md:block" aria-hidden="true">
+                    {!standalone && <div className="relative hidden md:block" aria-hidden="true">
                       <span className={`absolute left-1/2 top-2 w-px -translate-x-1/2 bg-border ${index === resume.length - 1 ? "h-16" : "h-full"}`} />
                       <span className="absolute left-1/2 top-2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-gold shadow-[0_0_14px_hsl(var(--gold)/0.75)]" />
-                    </div>
+                    </div>}
 
-                    <div className="group relative rounded-2xl border border-border/70 bg-card/60 p-5 backdrop-blur-sm transition-colors hover:border-gold/30 sm:p-6">
+                    <div className={standalone ? "relative h-full" : "group relative rounded-2xl border border-border/70 bg-card/60 p-5 backdrop-blur-sm transition-colors hover:border-gold/30 sm:p-6"}>
+                      {standalone && <div className="mb-4 flex items-center justify-between gap-3 border-b border-border/70 pb-4"><span className="text-2xl font-extrabold leading-none text-gold">{startYear ?? t("resume.experience", "Experience")}</span><span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{item.period}</span></div>}
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-3">
                           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-gold/20 bg-gold/10 text-sm font-bold text-gold">
@@ -107,17 +108,17 @@ const Resume = () => {
                           <Calendar className="h-4 w-4 text-gold/80" />
                           {item.period}
                         </span>
-                        <Link to="/resume" className="group/link inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
+                        {!standalone && <Link to="/resume" className="group/link inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
                           {t("resume.viewDetails", "View details")}
                           <ArrowRight className="h-4 w-4 transition-transform group-hover/link:translate-x-0.5" />
-                        </Link>
+                        </Link>}
                       </div>
                     </div>
                   </motion.article>
                 );
               })}
             </div>
-            <SectionViewAll to="/resume" />
+            {!standalone && <SectionViewAll to="/resume" />}
           </>
         )}
       </div>

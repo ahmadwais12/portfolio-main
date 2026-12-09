@@ -1,130 +1,139 @@
-import { motion } from "framer-motion";
-import { useState } from "react";
-import { Code2 } from "lucide-react";
-import { usePortfolio } from "@/lib/store";
+import { useMemo, useState } from "react";
+import { Code2, Search, X } from "lucide-react";
+import { usePortfolio, type SkillItem } from "@/lib/store";
 import { EmptyState, SectionHeader } from "@/components/SectionHeader";
 import { useUiText } from "@/lib/localization";
 import SectionViewAll from "@/components/SectionViewAll";
+import { SkillChip } from "@/components/SkillChip";
 
-const deviconSlugs: Record<string, string> = {
-  html: "html5", html5: "html5",
-  css: "css3", css3: "css3",
-  javascript: "javascript", js: "javascript",
-  typescript: "typescript", ts: "typescript",
-  react: "react", reactjs: "react", "react native": "react",
-  nextjs: "nextjs", "next.js": "nextjs",
-  vue: "vuejs", vuejs: "vuejs", "vue.js": "vuejs",
-  angular: "angularjs", svelte: "svelte",
-  tailwind: "tailwindcss", "tailwind css": "tailwindcss", tailwindcss: "tailwindcss",
-  bootstrap: "bootstrap", sass: "sass", "material ui": "materialui", mui: "materialui",
-  node: "nodejs", nodejs: "nodejs", "node.js": "nodejs",
-  express: "express", "express.js": "express", nestjs: "nestjs", "nest.js": "nestjs",
-  php: "php", laravel: "laravel", filament: "filament", wordpress: "wordpress",
-  python: "python", django: "django", flask: "flask",
-  java: "java", spring: "spring", "spring boot": "spring",
-  "c++": "cplusplus", cplusplus: "cplusplus", csharp: "csharp", "c#": "csharp", c: "c",
-  dart: "dart", flutter: "flutter", swift: "swift", kotlin: "kotlin",
-  mysql: "mysql", postgresql: "postgresql", postgres: "postgresql", sqlite: "sqlite",
-  mongodb: "mongodb", mongo: "mongodb", redis: "redis", supabase: "supabase", firebase: "firebase",
-  prisma: "prisma", graphql: "graphql",
-  git: "git", github: "github", gitlab: "gitlab",
-  docker: "docker", kubernetes: "kubernetes", linux: "linux", aws: "amazonwebservices",
-  figma: "figma", photoshop: "photoshop", illustrator: "illustrator",
-  vite: "vitejs", vitejs: "vitejs", webpack: "webpack", jest: "jest", postman: "postman",
-  jquery: "jquery", redux: "redux", "react query": "react",
-};
+const FALLBACK_SKILLS: Array<Pick<SkillItem, "name" | "category">> = [
+  { name: "HTML5", category: "Frontend" },
+  { name: "CSS3", category: "Frontend" },
+  { name: "JavaScript", category: "Frontend" },
+  { name: "TypeScript", category: "Frontend" },
+  { name: "React", category: "Frontend" },
+  { name: "Next.js", category: "Frontend" },
+  { name: "Tailwind CSS", category: "Frontend" },
+  { name: "Node.js", category: "Backend" },
+  { name: "Express.js", category: "Backend" },
+  { name: "Laravel", category: "Backend" },
+  { name: "PHP", category: "Backend" },
+  { name: "Python", category: "Backend" },
+  { name: "MySQL", category: "DB" },
+  { name: "PostgreSQL", category: "DB" },
+  { name: "MongoDB", category: "DB" },
+  { name: "Git", category: "Tools" },
+  { name: "Docker", category: "Tools" },
+  { name: "Figma", category: "Design" },
+  { name: "Flutter", category: "Mobile" },
+  { name: "React Native", category: "Mobile" },
+  { name: "Firebase", category: "Backend" },
+  { name: "Supabase", category: "Backend" },
+  { name: "AWS", category: "Tools" },
+  { name: "Postman", category: "Tools" },
+];
 
-const slugFor = (name: string) => deviconSlugs[name.trim().toLowerCase()];
-
-const initialsFor = (name: string) =>
-  name.replace(/[^a-zA-Z0-9]/g, "").slice(0, 2).toUpperCase() || "?";
-
-const SkillLogo = ({ name, slug }: { name: string; slug?: string }) => {
-  const [failed, setFailed] = useState(false);
-
-  return (
-    <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]">
-      {slug && !failed ? (
-        <img
-          src={`https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${slug}/${slug}-original.svg`}
-          alt=""
-          loading="lazy"
-          className="h-9 w-9 object-contain transition-transform duration-300 group-hover:scale-110"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <span className="text-sm font-black tracking-tight text-slate-700">{initialsFor(name)}</span>
-      )}
+const MarqueeRow = ({ items, duration, reverse = false }: { items: string[]; duration: number; reverse?: boolean }) => (
+  <div className="marquee relative overflow-hidden py-1.5">
+    <div className="mask-edges">
+      <div className={`flex w-max ${reverse ? "marquee-track-reverse" : "marquee-track"}`} style={{ animationDuration: `${duration}s` }}>
+        {[0, 1].map((copy) => <div key={copy} className="flex shrink-0 items-center gap-4 pr-4">{items.map((name, index) => <SkillChip key={`${copy}-${name}-${index}`} name={name} />)}</div>)}
+      </div>
     </div>
-  );
+  </div>
+);
+
+const splitRows = (items: string[]) => {
+  const rows: string[][] = [[], [], []];
+  items.forEach((name, index) => rows[index % 3].push(name));
+  return rows.map((row, rowIndex) => {
+    let index = rowIndex;
+    if (row.length === 0 && items.length) row.push(items[index % items.length]);
+    while (row.length > 0 && row.length < 6) {
+      row.push(items[index % items.length]);
+      index += 1;
+    }
+    return row;
+  });
 };
 
-const Skills = () => {
+const Skills = ({ standalone = false }: { standalone?: boolean }) => {
   const { skills } = usePortfolio();
   const t = useUiText();
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [query, setQuery] = useState("");
 
-  const categories = Array.from(new Set(skills.map(skill => skill.category).filter(Boolean)));
-  const filters = ["all", ...categories];
-  const visible = activeCategory === "all" ? skills : skills.filter(skill => skill.category === activeCategory);
+  const entries = useMemo(() => {
+    const source = skills.length ? skills : FALLBACK_SKILLS;
+    return source.map((skill) => ({ name: skill.name.trim(), category: skill.category.trim() || "Other" })).filter((skill) => skill.name);
+  }, [skills]);
+  const names = useMemo(() => entries.map((skill) => skill.name), [entries]);
+  const rows = useMemo(() => splitRows(names), [names]);
+  const categories = useMemo(() => ["All", ...new Set(entries.map((skill) => skill.category))], [entries]);
+  const filteredEntries = useMemo(() => entries.filter((skill) => {
+    const matchesCategory = activeCategory === "All" || skill.category === activeCategory;
+    const matchesQuery = skill.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    return matchesCategory && matchesQuery;
+  }), [entries, activeCategory, query]);
+  const categoryCount = (category: string) => category === "All" ? entries.length : entries.filter((skill) => skill.category === category).length;
 
   return (
     <section id="skills" className="relative overflow-hidden py-20 sm:py-24">
       <div className="container relative mx-auto px-4">
         <SectionHeader
-          eyebrow={t("skills.eyebrow", "Technologies")}
+          eyebrow={t("skills.eyebrow", "Technical Arsenal")}
           icon={Code2}
-          title={t("skills.technologyTitle", "Technology")}
-          highlight={t("skills.stackTitle", "Stack")}
+          title={t("skills.technologyTitle", "Technical")}
+          highlight={t("skills.stackTitle", "Arsenal")}
           description={t("skills.description", "Technologies and tools I use to bring ideas to life.")}
         />
+      </div>
 
-        {skills.length === 0 ? (
+      <div className="container relative mx-auto px-4">
+        {names.length === 0 ? (
           <EmptyState icon={Code2} title={t("skills.emptyTitle", "No skills yet")} description={t("skills.emptyDescription", "Skills added from the dashboard will appear here.")} />
-        ) : (
-          <>
-            <div className="mb-10 flex flex-wrap justify-center gap-2">
-              {filters.map(filter => {
-                const active = activeCategory === filter;
-                return (
-                  <button
-                    key={filter}
-                    type="button"
-                    onClick={() => setActiveCategory(filter)}
-                    className={`rounded-full border px-5 py-2 text-sm font-medium capitalize transition-colors ${
-                      active
-                        ? "border-gold bg-gold text-gold-foreground"
-                        : "border-border/70 bg-card/40 text-foreground/75 hover:border-gold/40 hover:text-foreground"
-                    }`}
-                  >
-                    {filter === "all" ? t("skills.all", "All") : filter}
-                  </button>
-                );
-              })}
+        ) : standalone ? (
+          <div className="mx-auto mt-2 max-w-6xl sm:mt-4">
+            <div className="rounded-2xl border border-border/70 bg-card/60 p-4 shadow-[0_18px_45px_-32px_rgba(0,0,0,0.45)] backdrop-blur-sm sm:p-5">
+              <div className="flex min-w-0 items-center gap-4">
+                <label className="relative block w-64 shrink-0">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Search technologies..."
+                    aria-label="Search technologies"
+                    className="h-11 w-full rounded-xl border border-border/70 bg-background/80 pl-10 pr-10 text-sm outline-none transition focus:border-gold/60 focus:ring-2 focus:ring-gold/15"
+                  />
+                  {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"><X className="h-4 w-4" /></button>}
+                </label>
+              <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1" aria-label="Filter technologies by category">
+                {categories.map((category) => {
+                  const selected = activeCategory === category;
+                  return <button key={category} type="button" aria-pressed={selected} onClick={() => setActiveCategory(category)} className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-all ${selected ? "border-foreground bg-foreground text-background shadow-sm" : "border-border/70 bg-background/70 text-muted-foreground hover:border-gold/40 hover:bg-gold/10 hover:text-foreground"}`}><span>{category}</span><span className={`text-xs ${selected ? "text-background/70" : "text-muted-foreground/70"}`}>{categoryCount(category)}</span></button>;
+                })}
+              </div>
+              </div>
             </div>
 
-            <motion.div layout className="mx-auto grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {visible.map((skill, index) => {
-                const slug = slugFor(skill.name);
-                return (
-                  <motion.div
-                    layout
-                    key={skill.id}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 0.4, delay: Math.min(index * 0.04, 0.4) }}
-                    whileHover={{ y: -4 }}
-                    className="group flex flex-col items-center rounded-2xl border border-border/70 bg-card/60 px-4 py-7 text-center backdrop-blur-sm transition-colors hover:border-gold/40"
-                  >
-                    <SkillLogo name={skill.name} slug={slug} />
-                    <p className="text-sm font-semibold leading-tight text-gold">{skill.name}</p>
-                    <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{skill.category}</p>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-          </>
+            {filteredEntries.length ? (
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filteredEntries.map((skill, index) => <SkillChip key={`${skill.category}-${skill.name}-${index}`} name={skill.name} fullWidth />)}
+              </div>
+            ) : (
+              <div className="mt-5 rounded-2xl border border-dashed border-border/70 bg-card/40 px-6 py-12 text-center">
+                <p className="font-semibold">No technologies found</p>
+                <p className="mt-1 text-sm text-muted-foreground">Try another search or choose a different category.</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="mx-auto mt-2 max-w-6xl space-y-3 overflow-hidden sm:mt-4 sm:space-y-4">
+            <MarqueeRow items={rows[0]} duration={38} />
+            <MarqueeRow items={rows[1]} duration={48} reverse />
+            <MarqueeRow items={rows[2]} duration={42} />
+          </div>
         )}
 
         {skills.length > 0 && <SectionViewAll to="/skills" />}

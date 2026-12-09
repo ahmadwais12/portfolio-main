@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import PageLoader from '@/components/PageLoader';
 import { AdminLoginSkeleton } from '@/components/Skeletons';
 import { Lock, Mail, Sparkles, Eye, EyeOff, ArrowRight } from 'lucide-react';
@@ -86,7 +85,7 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
         toast.error(
           accessError
             ? 'Could not verify admin access. Please try again in a moment.'
-            : 'This account is not authorized for the admin dashboard.'
+            : 'This account is not authorized. Ask a Super Admin to grant access from Dashboard → Users.'
         );
         return;
       }
@@ -229,10 +228,6 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
                 )}
               </motion.div>
             </form>
-            <p className="pt-2 text-center text-sm text-muted-foreground">
-              Need an account?{' '}
-              <Link to="/admin/create-user" className="font-medium text-primary hover:underline">Create user</Link>
-            </p>
 
           </CardContent>
         </Card>

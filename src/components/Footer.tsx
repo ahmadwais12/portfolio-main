@@ -1,10 +1,11 @@
 import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { Heart, Sparkles, ArrowUpRight, MapPin, ExternalLink, ArrowUp } from "lucide-react";
+import { Heart, Sparkles, MapPin, ArrowUp } from "lucide-react";
 import { usePortfolio } from "@/lib/store";
 import { getSocialIcon, rgba } from "@/lib/socials";
 import { useUiText } from "@/lib/localization";
+import FeedbackForm from "@/components/FeedbackForm";
 
 const navLinks = [
   { label: "About",        href: "/about" },
@@ -29,7 +30,6 @@ const Footer = () => {
   const socialLinks = savedSocialLinks.filter(s => s.enabled && s.url.trim()).map((s) => ({
       icon: getSocialIcon(s.icon),
       label: s.label,
-      sub: s.sub,
       href: s.url,
       color: s.color,
     }));
@@ -39,12 +39,12 @@ const Footer = () => {
       <div className="container mx-auto px-4 pt-16 pb-0 relative z-10">
 
         {/* ── Top: Logo + tagline + nav ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mb-12 items-start">
+        <div className="grid grid-cols-1 gap-10 mb-12 items-start sm:grid-cols-2 lg:grid-cols-[1.15fr_0.6fr_0.85fr_1fr]">
 
           {/* Brand */}
-          <motion.div initial={{ opacity:0, y:20 }} animate={isInView ? { opacity:1, y:0 } : {}} transition={{ duration:0.6 }}>
+          <motion.div initial={{ opacity:0, y:20 }} animate={isInView ? { opacity:1, y:0 } : {}} transition={{ duration:0.9, ease:[0.22, 1, 0.36, 1] }}>
             <div className="flex items-center gap-3 mb-3">
-              <span className="bg-gradient-to-r from-[#bae6fd] via-[#38bdf8] to-[#0284c7] bg-clip-text text-xl font-black text-transparent">
+              <span className="text-xl font-black text-foreground">
                 {brandName}
               </span>
             </div>
@@ -57,14 +57,43 @@ const Footer = () => {
                 {about.location}
               </p>
             )}
+
+            {socialLinks.length > 0 && (
+              <div className="mt-5">
+                <p className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <Sparkles className="h-3 w-3 text-gold" /> {t("footer.findMeOn", "Find Me On")}
+                </p>
+                <div className="flex max-w-xs flex-wrap gap-1.5">
+                  {socialLinks.map((s, i) => (
+                    <motion.a
+                      key={s.label}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.label}
+                      title={s.label}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={isInView ? { opacity: 1, scale: 1 } : {}}
+                      transition={{ delay: 0.25 + i * 0.03, type: "spring", bounce: 0.4 }}
+                      whileHover={{ y: -2, boxShadow: `0 8px 18px ${rgba(s.color, 0.3)}` }}
+                      whileTap={{ scale: 0.92 }}
+                      style={{ color: s.color, borderColor: rgba(s.color, 0.3), background: rgba(s.color, 0.08) }}
+                      className="grid h-8 w-8 place-items-center rounded-full border transition-colors"
+                    >
+                      <s.icon className="h-3.5 w-3.5" />
+                    </motion.a>
+                  ))}
+                </div>
+              </div>
+            )}
           </motion.div>
 
           {/* Quick nav */}
-          <motion.div initial={{ opacity:0, y:20 }} animate={isInView ? { opacity:1, y:0 } : {}} transition={{ duration:0.6, delay:0.1 }}>
+          <motion.div initial={{ opacity:0, y:20 }} animate={isInView ? { opacity:1, y:0 } : {}} transition={{ duration:0.9, delay:0.1, ease:[0.22, 1, 0.36, 1] }}>
             <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-gold" /> {t("footer.quickLinks", "Quick Links")}
             </p>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+            <div className="flex flex-col gap-y-2.5">
               {navLinks.map((link, i) => (
                 <MotionLink key={link.label} to={link.href}
                   initial={{ opacity:0, x:-10 }} animate={isInView ? { opacity:1, x:0 } : {}}
@@ -80,72 +109,38 @@ const Footer = () => {
           </motion.div>
 
           {/* Availability card */}
-          <motion.div initial={{ opacity:0, y:20 }} animate={isInView ? { opacity:1, y:0 } : {}} transition={{ duration:0.6, delay:0.2 }}>
+          <motion.div initial={{ opacity:0, y:20 }} animate={isInView ? { opacity:1, y:0 } : {}} transition={{ duration:0.9, delay:0.2, ease:[0.22, 1, 0.36, 1] }}>
             <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-gold" /> {t("footer.status", "Status")}
             </p>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 rounded-xl border border-green-400/20 bg-green-500/5 p-3">
-                <motion.div className="w-2.5 h-2.5 rounded-full bg-green-400 flex-shrink-0"
-                  animate={{ scale:[1,1.4,1], opacity:[1,0.5,1] }} transition={{ duration:2, repeat:Infinity }} />
-                <div>
-                  <p className="text-xs font-bold text-green-400">{t("footer.availableForWork", "Available for Work")}</p>
-                  <p className="text-[10px] text-muted-foreground">{t("footer.opportunities", "Open to new opportunities")}</p>
-                </div>
+            <div className="flex items-center gap-3 rounded-xl border border-green-400/20 bg-green-500/5 p-3">
+              <motion.div className="w-2.5 h-2.5 rounded-full bg-green-400 flex-shrink-0"
+                animate={{ scale:[1,1.4,1], opacity:[1,0.5,1] }} transition={{ duration:2, repeat:Infinity }} />
+              <div>
+                <p className="text-xs font-bold text-green-400">{t("footer.availableForWork", "Available for Work")}</p>
+                <p className="text-[10px] text-muted-foreground">{t("footer.opportunities", "Open to new opportunities")}</p>
               </div>
-              <MotionLink to="/contact"
-                whileHover={{ scale:1.02, y:-2 }} whileTap={{ scale:0.97 }}
-                className="flex items-center justify-between rounded-xl bg-gold p-3 text-gold-foreground transition-colors hover:bg-gold/90 group"
-              >
-                <span className="text-xs font-semibold">{t("nav.hireMe", "Hire Me")}</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-80 group-hover:opacity-100 transition-opacity" />
-              </MotionLink>
+            </div>
+          </motion.div>
+
+          {/* Add feedback */}
+          <motion.div
+            initial={{ opacity:0, y:20 }}
+            animate={isInView ? { opacity:1, y:0 } : {}}
+            transition={{ duration:0.9, delay:0.3, ease:[0.22, 1, 0.36, 1] }}
+            className="w-full"
+          >
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5 text-gold" /> {t("footer.addFeedback", "Add Feedback")}
+            </p>
+            <div className="w-full rounded-xl border border-border/60 bg-card/40 p-4">
+              <FeedbackForm />
             </div>
           </motion.div>
         </div>
 
-        {/* Divider */}
-        <motion.div initial={{ scaleX:0 }} animate={isInView ? { scaleX:1 } : {}} transition={{ duration:0.9, delay:0.3 }}
-          className="mb-10 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
-
-        {/* ── Social links grid ── */}
-        {socialLinks.length > 0 && <motion.div initial={{ opacity:0, y:16 }} animate={isInView ? { opacity:1, y:0 } : {}} transition={{ delay:0.35 }} className="mb-10">
-          <p className="text-center text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-6 flex items-center justify-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-gold" /> {t("footer.findMeOn", "Find Me On")} <Sparkles className="w-3.5 h-3.5 text-gold" />
-          </p>
-          <div className="mx-auto flex max-w-4xl flex-wrap justify-center gap-3 [&>a]:w-[calc(50%-0.375rem)] sm:[&>a]:w-32">
-            {socialLinks.map((s, i) => (
-              <motion.a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
-                initial={{ opacity:0, y:20, scale:0.88 }}
-                animate={isInView ? { opacity:1, y:0, scale:1 } : {}}
-                transition={{ delay:0.4+i*0.07, type:"spring", bounce:0.4 }}
-                whileHover={{ y:-7, boxShadow:`0 22px 45px ${rgba(s.color, 0.35)}` }}
-                whileTap={{ scale:0.95 }}
-                style={{ borderColor: rgba(s.color, 0.25), background: rgba(s.color, 0.07) }}
-                className="relative group flex flex-col items-center gap-2 overflow-hidden rounded-2xl border p-4 transition-all duration-300"
-              >
-                <div className="absolute top-0 left-0 right-0 h-[2px]"
-                  style={{ background: `linear-gradient(to right, transparent, ${s.color}, transparent)` }} />
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-300 rounded-2xl"
-                  style={{ background: s.color }} />
-                <motion.div whileHover={{ rotate:10, scale:1.18 }} transition={{ type:"spring", bounce:0.5 }}
-                  style={{ background: `linear-gradient(135deg, ${s.color}, ${rgba(s.color, 0.55)})` }}
-                  className="w-10 h-10 rounded-xl flex items-center justify-center shadow-md relative z-10">
-                  <s.icon className="w-5 h-5 text-white" />
-                </motion.div>
-                <div className="text-center relative z-10">
-                  <p className="text-xs font-bold" style={{ color: s.color }}>{s.label}</p>
-                  <p className="text-[10px] text-muted-foreground leading-tight">{s.sub}</p>
-                </div>
-                <ArrowUpRight className="absolute top-2.5 right-2.5 w-3 h-3 opacity-0 group-hover:opacity-100 transition-all duration-300"
-                  style={{ color: s.color }} />
-              </motion.a>
-            ))}
-          </div>
-        </motion.div>}
-
         {/* ── Bottom bar ── */}
-        <motion.div initial={{ scaleX:0 }} animate={isInView ? { scaleX:1 } : {}} transition={{ duration:0.9, delay:0.55 }}
+        <motion.div initial={{ scaleX:0 }} animate={isInView ? { scaleX:1 } : {}} transition={{ duration:1.2, delay:0.55, ease:[0.22, 1, 0.36, 1] }}
           className="h-px bg-gradient-to-r from-transparent via-border/50 to-transparent" />
 
         <motion.div initial={{ opacity:0, y:10 }} animate={isInView ? { opacity:1, y:0 } : {}} transition={{ delay:0.65 }}
@@ -155,7 +150,7 @@ const Footer = () => {
             {/* Copyright */}
             <p className="text-sm text-muted-foreground">
               © {new Date().getFullYear()}{" "}
-              <span className="bg-gradient-to-r from-[#bae6fd] via-[#38bdf8] to-[#0284c7] bg-clip-text font-bold text-transparent">
+              <span className="font-bold text-foreground">
                 {brandName}
               </span>
               . {t("footer.rights", "All rights reserved.")}

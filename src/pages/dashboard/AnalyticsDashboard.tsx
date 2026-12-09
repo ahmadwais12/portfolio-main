@@ -35,7 +35,7 @@ const dateInput = (date: Date) => `${date.getFullYear()}-${String(date.getMonth(
 const num = (value: unknown) => Number(value || 0).toLocaleString();
 const seconds = (value: number) => value < 60 ? `${Math.round(value)}s` : `${Math.floor(value / 60)}m ${Math.round(value % 60)}s`;
 const shortDate = (value: unknown) => new Date(String(value)).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-const colors = ["#06b6d4", "#8b5cf6", "#10b981", "#f59e0b", "#f43f5e", "#6366f1"];
+const colors = ["#06b6d4", "#0ea5e9", "#10b981", "#f59e0b", "#f43f5e", "#0284c7"];
 
 const axisProps = { tick: { fill: "hsl(var(--muted-foreground))", fontSize: 12 }, tickLine: false, axisLine: { stroke: "hsl(var(--border))" } };
 const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border))", vertical: false };
@@ -130,12 +130,12 @@ export default function AnalyticsDashboard() {
   const filteredPages = (data?.pages ?? []).filter(page => `${page.page} ${pageName(page.page)}`.toLowerCase().includes(search.toLowerCase()));
   const cards: { title: string; value: string; icon: LucideIcon; tone: string }[] = [
     { title: "Views in range", value: num(totals?.views), icon: Eye, tone: "text-cyan-500 bg-cyan-500/10" },
-    { title: "Unique visitors", value: num(totals?.visitors), icon: Users, tone: "text-violet-500 bg-violet-500/10" },
+    { title: "Unique visitors", value: num(totals?.visitors), icon: Users, tone: "text-sky-500 bg-sky-500/10" },
     { title: "Today's views", value: num(totals?.today_views), icon: Sun, tone: "text-amber-500 bg-amber-500/10" },
     { title: "Today's visitors", value: num(totals?.today_visitors), icon: UserCheck, tone: "text-emerald-500 bg-emerald-500/10" },
     { title: "Yesterday's views", value: num(totals?.yesterday_views), icon: History, tone: "text-sky-500 bg-sky-500/10" },
-    { title: "This week", value: num(totals?.week_views), icon: CalendarDays, tone: "text-indigo-500 bg-indigo-500/10" },
-    { title: "This month", value: num(totals?.month_views), icon: CalendarRange, tone: "text-fuchsia-500 bg-fuchsia-500/10" },
+    { title: "This week", value: num(totals?.week_views), icon: CalendarDays, tone: "text-blue-500 bg-blue-500/10" },
+    { title: "This month", value: num(totals?.month_views), icon: CalendarRange, tone: "text-cyan-500 bg-cyan-500/10" },
     { title: "This year", value: num(totals?.year_views), icon: Calendar, tone: "text-rose-500 bg-rose-500/10" },
     { title: "Visitors this month", value: num(totals?.month_visitors), icon: CalendarClock, tone: "text-teal-500 bg-teal-500/10" },
     { title: "Returning visitors", value: num(totals?.returning), icon: Repeat, tone: "text-orange-500 bg-orange-500/10" },
@@ -150,7 +150,7 @@ export default function AnalyticsDashboard() {
   });
   const availableScores = seoItems.map(item => item.score).filter((value): value is number => value !== null);
   const averageSeo = availableScores.length ? Math.round(availableScores.reduce((sum, value) => sum + value, 0) / availableScores.length) : null;
-  const scoreTone = (score: number) => score >= 90 ? "text-emerald-500" : score >= 70 ? "text-amber-500" : "text-rose-500";
+  const scoreTone = (score: number) => score >= 90 ? "text-emerald-600 dark:text-emerald-400" : score >= 70 ? "text-amber-600 dark:text-amber-400" : "text-rose-600 dark:text-rose-400";
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -440,7 +440,7 @@ export default function AnalyticsDashboard() {
                   <td className="py-3"><strong>{page.name}</strong><div className="text-xs text-muted-foreground">{page.path}</div></td>
                   <td>{score === null ? <Badge variant="outline">NOT CHECKED</Badge> : <span className={cn("font-semibold", scoreTone(score))}>{score}/100</span>}</td>
                   <td className={problems.some(item => item.status === "ERROR") ? "text-rose-500" : undefined}>{problems.filter(item => item.status === "ERROR").length}</td>
-                  <td className={problems.some(item => item.status === "WARNING") ? "text-amber-500" : undefined}>{problems.filter(item => item.status === "WARNING").length}</td>
+                  <td className={problems.some(item => item.status === "WARNING") ? "text-amber-600 dark:text-amber-400" : undefined}>{problems.filter(item => item.status === "WARNING").length}</td>
                   <td className="text-muted-foreground">{snapshot ? new Date(snapshot.checkedAt).toLocaleString() : "—"}</td>
                   <td><a href={page.path} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">Audit <ExternalLink className="h-3 w-3" /></a></td>
                 </tr>

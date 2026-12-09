@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 
 import { usePortfolio } from "@/lib/store";
 import { useUiText } from "@/lib/localization";
+import { useSiteSettings } from "@/lib/siteSettings";
 
 type NavItem = {
   name: string;
@@ -28,6 +29,7 @@ const iconButton =
 
 const Navbar = () => {
   const { about } = usePortfolio();
+  const { websiteLogo } = useSiteSettings();
   const t = useUiText();
   const location = useLocation();
   const { resolvedTheme, setTheme } = useTheme();
@@ -56,9 +58,17 @@ const Navbar = () => {
 
   const isActivePath = (path: string) => location.pathname === path;
   const brandName = about.full_name.trim() || "Portfolio";
+  const brandLogo = websiteLogo.trim();
+  const brandInitials = brandName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(word => word[0])
+    .join("")
+    .toUpperCase();
   const overHero = location.pathname === "/" && !scrolled;
   const iconButtonClass = overHero
-    ? "relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition-colors hover:border-[#38bdf8]/60 hover:text-[#38bdf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60"
+    ? "relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition-colors hover:border-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
     : iconButton;
 
   const themeToggle = (
@@ -85,24 +95,30 @@ const Navbar = () => {
   return (
     <nav className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-4" aria-label={t("nav.mainNavigation", "Main navigation")}>
       <div
-        className={`relative w-full overflow-hidden rounded-full border transition-all duration-500 lg:w-fit ${
+        className={`relative w-full max-w-[1180px] overflow-hidden rounded-full border transition-all duration-500 ${
           overHero
-            ? "border-white/10 bg-[#070d11]/55 backdrop-blur-xl"
+            ? "border-white/15 bg-white/10 backdrop-blur-xl"
             : scrolled || isOpen
-              ? "border-border/60 bg-background/75 shadow-[0_10px_40px_-12px_hsl(var(--primary)/0.35)] backdrop-blur-xl"
-              : "border-white/10 bg-background/30 backdrop-blur-md"
+              ? "border-border/60 bg-background/80 shadow-[0_10px_40px_-12px_hsl(var(--gold)/0.28)] backdrop-blur-xl"
+              : "border-border/40 bg-background/55 backdrop-blur-md"
         }`}
       >
-        <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-4 lg:justify-center lg:gap-3">
+        <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-4 lg:gap-3">
           <Link to="/" className="group flex shrink-0 items-center" aria-label={`${brandName} – home`}>
-            <img
-              src="/logo.png"
-              alt=""
-              className="h-9 w-9 rounded-full object-cover ring-1 ring-white/20 transition-transform group-hover:scale-105"
-            />
+            {brandLogo ? (
+              <img
+                src={brandLogo}
+                alt=""
+                className="h-9 w-9 rounded-full bg-white/10 p-0.5 object-contain ring-1 ring-white/20 transition-transform group-hover:scale-105"
+              />
+            ) : (
+              <span className={`grid h-9 w-9 place-items-center rounded-full border text-xs font-bold tracking-wide transition-transform group-hover:scale-105 ${overHero ? "border-white/20 bg-white/10 text-white" : "border-border/70 bg-accent/60 text-foreground"}`}>
+                {brandInitials || "•"}
+              </span>
+            )}
           </Link>
 
-          <div className="hidden items-center gap-0.5 lg:flex">
+          <div className="hidden items-center justify-center gap-1.5 lg:flex lg:flex-1">
             {navItems.map((item) => {
               const active = isActivePath(item.path);
               return (
@@ -110,18 +126,18 @@ const Navbar = () => {
                   key={item.path}
                   to={item.path}
                   aria-current={active ? "page" : undefined}
-                  className={`relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors xl:px-4 ${
+                  className={`group relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors xl:px-4 ${
                     active
                       ? overHero ? "text-white" : "text-gold-foreground"
                       : overHero
-                        ? "text-white/70 hover:bg-white/5 hover:text-white"
-                        : "text-foreground/70 hover:bg-accent/60 hover:text-foreground"
+                        ? "text-white/70 hover:bg-white/15 hover:text-white"
+                        : "text-foreground/70 hover:bg-accent hover:text-foreground"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="nav-active-pill"
-                      className={`absolute inset-0 rounded-full ${overHero ? "bg-white/10" : "bg-gold"}`}
+                      className={`absolute inset-0 rounded-full transition-colors ${overHero ? "bg-white/10 group-hover:bg-white/20" : "bg-gold group-hover:bg-gold/80"}`}
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -132,6 +148,14 @@ const Navbar = () => {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <Link
+              to="/contact"
+              className="group hidden h-10 items-center gap-1.5 rounded-full bg-gold px-5 text-[11px] font-bold uppercase tracking-[0.16em] text-gold-foreground shadow-glow transition-all hover:-translate-y-0.5 hover:bg-gold/90 lg:inline-flex"
+            >
+              {t("nav.hireMe", "Hire Me")}
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+
             {themeToggle}
 
             <button
@@ -154,7 +178,7 @@ const Navbar = () => {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               className="overflow-hidden lg:hidden"
             >
               <div className={`grid grid-cols-2 gap-2 border-t px-3 pb-4 pt-3 sm:grid-cols-4 sm:px-5 ${overHero ? "border-white/10" : "border-border/50"}`}>
@@ -173,15 +197,15 @@ const Navbar = () => {
                         className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
                           active
                             ? overHero
-                              ? "border-[#38bdf8]/50 bg-white/10 text-[#38bdf8]"
-                              : "border-gold/50 bg-gold/10 text-gold"
+                              ? "border-white/50 bg-white/10 text-white"
+                              : "border-foreground/40 bg-foreground/10 text-foreground"
                             : overHero
-                              ? "border-white/10 bg-white/5 text-white/80 hover:border-[#38bdf8]/40 hover:text-white"
-                              : "border-border/50 bg-background/40 text-foreground/80 hover:border-gold/40 hover:text-gold"
+                              ? "border-white/10 bg-white/5 text-white/80 hover:border-white/40 hover:text-white"
+                              : "border-border/50 bg-background/40 text-foreground/80 hover:border-foreground/40 hover:text-foreground"
                         }`}
                       >
                         {t(`nav.${item.name.toLowerCase()}`, item.name)}
-                        {active && <span className={`h-1.5 w-1.5 rounded-full ${overHero ? "bg-[#38bdf8]" : "bg-gold shadow-glow"}`} />}
+                        {active && <span className={`h-1.5 w-1.5 rounded-full ${overHero ? "bg-white" : "bg-foreground shadow-glow"}`} />}
                       </Link>
                     </motion.div>
                   );

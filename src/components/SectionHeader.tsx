@@ -14,23 +14,29 @@ type SectionHeaderProps = {
 };
 
 /** Shared heading used by every home page section. */
-export const SectionHeader = ({ eyebrow, title, highlight, description, action, children }: SectionHeaderProps) => (
+export const SectionHeader = ({ eyebrow, icon: Icon, title, highlight, description, action, children }: SectionHeaderProps) => (
   <motion.div
     initial={{ opacity: 0, y: 24 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: "-80px" }}
-    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+    transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
     className="mx-auto mb-12 flex max-w-6xl flex-col gap-6 md:flex-row md:items-end md:justify-between"
   >
     <div className="max-w-2xl">
-      <span className="mb-4 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
-        <span aria-hidden="true" className="h-px w-10 bg-gold" />
-        {eyebrow}
-      </span>
+      {eyebrow.trim() && (
+        <span className="mb-4 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/25 bg-gold/10">
+            <Icon className="h-4 w-4" />
+          </span>
+          <span aria-hidden="true" className="h-px w-8 bg-gold/60" />
+          {eyebrow}
+        </span>
+      )}
       <div className="flex items-stretch gap-4">
-        <span aria-hidden="true" className="w-1 shrink-0 rounded-full bg-gold" />
-        <h2 className="text-gold-gradient text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-          {title}{highlight ? ` ${highlight}` : ""}
+        <span aria-hidden="true" className="w-1 shrink-0 rounded-full bg-gradient-to-b from-gold via-gold to-gold/20" />
+        <h2 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl">
+          {title}{" "}
+          {highlight ? <span className="text-gold-gradient">{highlight}</span> : null}
         </h2>
       </div>
       {description && <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">{description}</p>}

@@ -18,8 +18,8 @@ import { LocalizedField } from '@/components/dashboard/LocalizedField';
 import { localizedValues, type ContentLanguage } from '@/lib/localization';
 
 const iconMap = { work: Briefcase, education: GraduationCap, certification: Award };
-const colorMap = { work: 'from-cyan-500 to-blue-500', education: 'from-purple-500 to-violet-500', certification: 'from-yellow-500 to-orange-500' };
-const badgeColor = { work: 'bg-cyan-500/10 text-cyan-500', education: 'bg-purple-500/10 text-purple-500', certification: 'bg-yellow-500/10 text-yellow-500' };
+const colorMap = { work: 'from-cyan-500 to-blue-500', education: 'from-sky-500 to-cyan-500', certification: 'from-amber-500 to-orange-600' };
+const badgeColor = { work: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400', education: 'bg-sky-500/10 text-sky-600 dark:text-sky-400', certification: 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400' };
 
 const empty: Omit<ResumeItem, 'id'> = { type: 'work', title: '', organization: '', period: '', description: '' };
 
@@ -111,7 +111,7 @@ const ResumeManager = () => {
                             <h3 className="font-bold text-lg">{item.title}</h3>
                             <Badge className={`text-xs ${badgeColor[item.type]} border-0 capitalize`}>{item.type}</Badge>
                           </div>
-                          <p className={`text-sm font-medium bg-gradient-to-r ${gradient} bg-clip-text text-transparent mb-1`}>{item.organization}</p>
+                          <p className="text-sm font-medium text-foreground/80 mb-1">{item.organization}</p>
                           <p className="text-xs text-muted-foreground mb-2">{item.period}</p>
                           <p className="text-sm text-muted-foreground">{item.description}</p>
                         </div>
@@ -134,7 +134,7 @@ const ResumeManager = () => {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="glass-card border-0 max-w-5xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
               <div className="p-2 rounded-lg bg-gradient-primary"><Sparkles className="w-4 h-4 text-white" /></div>
@@ -169,7 +169,7 @@ const ResumeManager = () => {
       </Dialog>
 
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialogContent className="glass-card border-0">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
               <div className="p-2 rounded-lg bg-red-500/20"><Trash2 className="w-4 h-4 text-red-500" /></div>

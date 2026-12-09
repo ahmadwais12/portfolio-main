@@ -71,6 +71,14 @@ export async function getAnalyticsPage(route: string, range: AnalyticsRange) {
   return { data: error ? null : normalizePageDetail(data), error };
 }
 
+/** Public, aggregate-only count for a single project's public detail route. */
+export async function getPublicProjectViewCount(projectId: string): Promise<{ views: number | null; error: unknown }> {
+  const { data, error } = await supabase.rpc("public_project_view_count", { p_project_id: projectId });
+  if (error) return { views: null, error };
+  const views = Number(data);
+  return { views: Number.isFinite(views) ? views : 0, error: null };
+}
+
 export async function exportAnalyticsCsv(range: AnalyticsRange): Promise<string> {
   const allRows: Record<string, unknown>[] = [];
   const pageSize = 1000;

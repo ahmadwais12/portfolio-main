@@ -4,7 +4,7 @@ type HeroBackdropProps = {
   className?: string;
 };
 
-const COLOR = "56, 189, 248";
+const COLOR = "255, 255, 255";
 const GLYPHS = "{}[]()<>/=+*;:._$#01|&%".split("");
 const WORDS = ["const", "let", "fn", "async", "await", "return", "=>", "</>", "npm", "git", "if", "for", "class", "div", "map", "null"];
 

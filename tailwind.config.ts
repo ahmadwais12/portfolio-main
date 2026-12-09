@@ -14,6 +14,11 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['"Instrument Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Instrument Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -216,9 +221,9 @@ export default {
         'gradient-radial': 'radial-gradient(circle, var(--tw-gradient-stops))',
       },
       boxShadow: {
-        'glow': '0 0 40px hsla(190, 100%, 50%, 0.3)',
-        'glow-lg': '0 0 60px hsla(190, 100%, 50%, 0.4), 0 0 100px hsla(270, 100%, 65%, 0.2)',
-        'elevated': '0 30px 90px hsla(220, 30%, 10%, 0.15)',
+        'glow': '0 0 40px hsla(0, 0%, 0%, 0.22)',
+        'glow-lg': '0 0 60px hsla(0, 0%, 0%, 0.28), 0 0 100px hsla(0, 0%, 0%, 0.12)',
+        'elevated': '0 30px 90px hsla(0, 0%, 0%, 0.12)',
       },
     },
   },

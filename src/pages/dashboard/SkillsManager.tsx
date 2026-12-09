@@ -21,9 +21,9 @@ const categories = ['Frontend', 'Backend', 'Mobile', 'Languages', 'DevOps', 'Des
 
 const categoryColors: Record<string, string> = {
   Frontend: 'from-cyan-500 to-blue-500',
-  Backend: 'from-purple-500 to-violet-500',
+  Backend: 'from-sky-500 to-blue-600',
   Mobile: 'from-green-500 to-emerald-500',
-  Languages: 'from-yellow-500 to-orange-500',
+  Languages: 'from-amber-500 to-orange-600',
   DevOps: 'from-red-500 to-pink-500',
   Design: 'from-pink-500 to-rose-500',
   Other: 'from-gray-500 to-slate-500',
@@ -108,9 +108,9 @@ const SkillsManager = () => {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: 'Total Skills', value: skills.length, icon: Wrench, color: 'from-cyan-500 to-blue-500' },
-          { label: 'Avg. Level', value: `${avgLevel}%`, icon: BarChart2, color: 'from-purple-500 to-violet-500' },
-          { label: 'Expert (90%+)', value: expertCount, icon: Sparkles, color: 'from-green-500 to-emerald-500' },
+          { label: 'Total Skills', value: skills.length, icon: Wrench, color: 'from-sky-500 to-cyan-500' },
+          { label: 'Avg. Level', value: `${avgLevel}%`, icon: BarChart2, color: 'from-sky-500 to-blue-600' },
+          { label: 'Expert (90%+)', value: expertCount, icon: Sparkles, color: 'from-cyan-500 to-sky-600' },
         ].map((s, i) => {
           const Icon = s.icon;
           return (
@@ -143,7 +143,7 @@ const SkillsManager = () => {
             <motion.div key={category} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: catIndex * 0.1 }}>
               <div className="flex items-center gap-2 mb-4">
                 <div className={`w-3 h-3 rounded-full bg-gradient-to-r ${gradient}`} />
-                <h3 className={`text-lg font-bold bg-gradient-to-r ${gradient} bg-clip-text text-transparent`}>{category}</h3>
+                <h3 className="text-lg font-bold text-foreground">{category}</h3>
                 <Badge variant="secondary" className="text-xs">{catSkills.length}</Badge>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -165,7 +165,7 @@ const SkillsManager = () => {
                           </div>
                           <div className="flex justify-between text-xs mb-1.5">
                             <span className="text-muted-foreground">Proficiency</span>
-                            <span className={`font-bold bg-gradient-to-r ${gradient} bg-clip-text text-transparent`}>{skill.level}%</span>
+                            <span className="font-bold text-foreground">{skill.level}%</span>
                           </div>
                           <div className="h-2 bg-muted rounded-full overflow-hidden">
                             <motion.div
@@ -188,7 +188,7 @@ const SkillsManager = () => {
 
       {/* Add/Edit Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="glass-card border-0">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
               <div className="p-2 rounded-lg bg-gradient-primary"><Sparkles className="w-4 h-4 text-white" /></div>
@@ -227,7 +227,7 @@ const SkillsManager = () => {
       </Dialog>
 
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialogContent className="glass-card border-0">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
               <div className="p-2 rounded-lg bg-red-500/20"><Trash2 className="w-4 h-4 text-red-500" /></div>

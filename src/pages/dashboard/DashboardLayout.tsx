@@ -19,9 +19,9 @@ import {
   Share2,
   PanelLeftClose,
   PanelLeftOpen,
-  Globe,
+  LayoutTemplate,
   Building2,
-  ExternalLink,
+  UsersRound,
   Sun,
   Moon,
 } from "lucide-react";
@@ -49,6 +49,7 @@ const sidebarGroups = [
   {
     label: "Content",
     items: [
+      { icon: LayoutTemplate, label: "Hero Section", path: "/dashboard/hero", description: "Landing headline, photo and buttons" },
       { icon: Info, label: "About", path: "/dashboard/about", description: "Tell visitors who you are" },
       { icon: FolderGit2, label: "Projects", path: "/dashboard/projects", description: "Showcase your best work" },
       { icon: Wrench, label: "Skills", path: "/dashboard/skills", description: "Technologies and proficiency" },
@@ -60,6 +61,7 @@ const sidebarGroups = [
   {
     label: "Account",
     items: [
+      { icon: UsersRound, label: "Users", path: "/dashboard/users", description: "Who can access this dashboard" },
       { icon: User, label: "Profile", path: "/dashboard/profile", description: "Your personal details" },
       { icon: Share2, label: "Social Media", path: "/dashboard/social", description: "Links to your profiles" },
       { icon: Building2, label: "Site Management", path: "/dashboard/site", description: "Website logo and launcher branding" },
@@ -372,14 +374,6 @@ const DashboardLayout = () => {
                 </span>
                 <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">System Online</span>
               </div>
-
-              <Button asChild className="h-10 gap-2 rounded-xl bg-gradient-primary px-3 text-white shadow-glow hover:opacity-90 sm:px-4">
-                <a href="/" target="_blank" rel="noopener noreferrer" aria-label="View website">
-                  <Globe className="h-4 w-4" />
-                  <span className="hidden sm:inline">View Website</span>
-                  <ExternalLink className="hidden h-3.5 w-3.5 opacity-80 sm:inline" />
-                </a>
-              </Button>
 
               <ThemeToggle />
 

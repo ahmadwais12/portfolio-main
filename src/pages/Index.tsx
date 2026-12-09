@@ -8,6 +8,7 @@ import Resume from "@/components/Resume";
 import Testimonials from "@/components/Testimonials";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import TechMarquee from "@/components/TechMarquee";
 import PageLoader from "@/components/PageLoader";
 import { HeroSkeleton, AboutSkeleton, SkillsSkeleton, ServicesSkeleton, ProjectsSkeleton, ResumeSkeleton, TestimonialsSkeleton, ContactSkeleton } from "@/components/Skeletons";
 
@@ -29,10 +30,11 @@ const Index = () => (
     <Navbar />
     <PageLoader skeleton={<IndexSkeleton />}>
       <Hero />
+      <TechMarquee />
       <About preview />
       <Skills />
       <Services />
-      <Projects />
+      <Projects limit={6} />
       <Resume />
       <Testimonials />
       <Contact />

@@ -6,8 +6,6 @@ import { usePortfolio } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { getSocialIcon, rgba } from "@/lib/socials";
 import { toast } from "sonner";
 import { trackAnalyticsEvent } from "@/analytics/tracker";
 import { useUiText } from "@/lib/localization";
@@ -34,21 +32,12 @@ const Contact = () => {
     }, 1000);
   };
 
-  const { about, socialLinks: savedSocialLinks } = usePortfolio();
+  const { about } = usePortfolio();
   const contactDetails = [
     { icon: Mail, label: t("contact.email", "Email"), value: about.email, href: about.email && `mailto:${about.email}` },
     { icon: Phone, label: t("contact.phone", "Phone"), value: about.phone, href: about.phone && `tel:${about.phone.replace(/\s+/g, "")}` },
     { icon: MapPin, label: t("contact.location", "Location"), value: about.location, href: "" },
   ].filter(c => c.value.trim());
-
-  // Social platforms managed from Dashboard → Social Media
-  const socialLinks = savedSocialLinks.filter(s => s.enabled && s.url.trim()).map((s) => ({
-    icon: getSocialIcon(s.icon),
-    label: s.label,
-    sub: s.sub,
-    href: s.url,
-    color: s.color,
-  }));
 
   return (
     <section className="relative overflow-hidden px-4 py-20 sm:py-24" id="contact" ref={ref}>
@@ -65,7 +54,7 @@ const Contact = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
 
           {/* ── Contact Form ── */}
-          <motion.div initial={{ opacity:0, x:-30 }} animate={isInView ? { opacity:1, x:0 } : {}} transition={{ duration:0.6, delay:0.2 }}>
+          <motion.div initial={{ opacity:0, x:-30 }} animate={isInView ? { opacity:1, x:0 } : {}} transition={{ duration:1, delay:0.2, ease:[0.22, 1, 0.36, 1] }}>
             <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-card/60 p-8 backdrop-blur-sm">
               <h3 className="text-xl font-bold mb-6 flex items-center gap-2 text-gold">
                 <div className="p-2 rounded-lg bg-gold/10 text-gold">
@@ -122,7 +111,7 @@ const Contact = () => {
           </motion.div>
 
           {/* ── Right column ── */}
-          <motion.div initial={{ opacity:0, x:30 }} animate={isInView ? { opacity:1, x:0 } : {}} transition={{ duration:0.6, delay:0.3 }} className="space-y-6">
+          <motion.div initial={{ opacity:0, x:30 }} animate={isInView ? { opacity:1, x:0 } : {}} transition={{ duration:1, delay:0.3, ease:[0.22, 1, 0.36, 1] }} className="space-y-6">
 
             {/* Availability badge */}
             <motion.div initial={{ opacity:0, y:10 }} animate={isInView ? { opacity:1, y:0 } : {}} transition={{ delay:0.4 }}
@@ -163,58 +152,6 @@ const Contact = () => {
               </div>
             )}
 
-            {/* Social links section */}
-            {socialLinks.length > 0 && (
-            <div>
-              <motion.div initial={{ opacity:0 }} animate={isInView ? { opacity:1 } : {}} transition={{ delay:0.6 }}
-                className="flex items-center gap-3 mb-4">
-                <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/50" />
-                <Badge variant="outline" className="text-xs border-gold/30 text-gold px-3">{t("contact.connectWithMe", "Connect With Me")}</Badge>
-                <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/50" />
-              </motion.div>
-
-              <div className="grid grid-cols-2 gap-3">
-                {socialLinks.map((s, i) => (
-                  <motion.a key={s.label} href={s.href} onClick={() => void trackAnalyticsEvent(`${s.label.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_click`)} target="_blank" rel="noopener noreferrer"
-                    initial={{ opacity:0, scale:0.85, y:10 }}
-                    animate={isInView ? { opacity:1, scale:1, y:0 } : {}}
-                    transition={{ delay:0.65+i*0.08, type:"spring", bounce:0.4 }}
-                    whileHover={{ y:-4, boxShadow:`0 16px 40px ${rgba(s.color, 0.25)}` }}
-                    whileTap={{ scale:0.96 }}
-                    style={{ borderColor: rgba(s.color, 0.25), background: rgba(s.color, 0.07) }}
-                    className="relative group flex items-center gap-3 p-4 rounded-2xl border glass-card overflow-hidden transition-all duration-300"
-                  >
-                    {/* Top gradient bar */}
-                    <div className="absolute top-0 left-0 right-0 h-[2px] opacity-60"
-                      style={{ background: `linear-gradient(to right, transparent, ${s.color}, transparent)` }} />
-                    {/* Glow orb on hover */}
-                    <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-400"
-                      style={{ background: s.color }} />
-
-                    {/* Icon */}
-                    <motion.div
-                      whileHover={{ rotate:8, scale:1.1 }}
-                      transition={{ type:"spring", bounce:0.5 }}
-                      style={{ background: `linear-gradient(135deg, ${s.color}, ${rgba(s.color, 0.55)})` }}
-                      className="w-10 h-10 rounded-xl flex items-center justify-center shadow-md flex-shrink-0"
-                    >
-                      <s.icon className="w-5 h-5 text-white" />
-                    </motion.div>
-
-                    {/* Text */}
-                    <div className="flex-1 min-w-0 relative z-10">
-                      <p className="font-bold text-sm" style={{ color: s.color }}>{s.label}</p>
-                      <p className="text-xs text-muted-foreground truncate">{s.sub}</p>
-                    </div>
-
-                    {/* Arrow */}
-                    <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all duration-300 flex-shrink-0"
-                      style={{ color: s.color }} />
-                  </motion.a>
-                ))}
-              </div>
-            </div>
-            )}
           </motion.div>
         </div>
       </div>

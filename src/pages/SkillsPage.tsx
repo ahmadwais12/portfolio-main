@@ -8,7 +8,7 @@ const SkillsPage = () => (
   <div className="min-h-screen bg-background">
     <Navbar />
     <PageLoader skeleton={<SkillsSkeleton />}>
-      <Skills />
+      <Skills standalone />
       <Footer />
     </PageLoader>
   </div>

@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
-import { ArrowRight, Download } from "lucide-react";
-import { usePortfolio } from "@/lib/store";
+import { ArrowRight, Download, MapPin, MoveDown } from "lucide-react";
+import { refreshHeroSettings, useHeroSettings } from "@/lib/heroSettings";
 import { initialsOf } from "@/lib/utils";
 import { useUiText, splitLocalizedList } from "@/lib/localization";
 import HeroBackdrop from "@/components/HeroBackdrop";
@@ -28,8 +28,8 @@ const RotatingTitles = ({ titles, intervalMs = 3000 }: { titles: string[]; inter
           initial={{ opacity: 0, y: "100%" }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: "-100%" }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="block text-gold"
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          className="block text-white/85"
         >
           {title}
         </motion.span>
@@ -41,121 +41,261 @@ const RotatingTitles = ({ titles, intervalMs = 3000 }: { titles: string[]; inter
 const fadeUp = (delay: number) => ({
   initial: { opacity: 0, y: 24 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
+  transition: { duration: 1.05, delay, ease: [0.22, 1, 0.36, 1] as const },
 });
 
 const Hero = () => {
-  const { about } = usePortfolio();
+  const hero = useHeroSettings();
   const t = useUiText();
 
-  const displayName = about.full_name.trim() || "Ahmad Wais Sarwari";
-  const nameParts = displayName.split(/\s+/);
+  const displayName = hero.headline.trim() || "Portfolio";
+  const headline = displayName;
+  const nameParts = headline.split(/\s+/);
   const lastName = nameParts.length > 1 ? nameParts.pop() || "" : "";
   const firstLine = nameParts.join(" ");
 
-  const titles = splitLocalizedList(about.title.replace(/\|/g, ","));
-  if (titles.length === 0) titles.push("Software Developer");
-  const intro = about.bio.split("\n").find(line => line.trim())?.trim()
-    || t(
-      "hero.descriptionFallback",
-      "We design interfaces that combine beauty with functionality, creating seamless experiences that users love and businesses thrive on."
-    );
+  const titles = splitLocalizedList(hero.roles);
+  const intro = hero.intro.trim();
 
-  const cvUrl = about.resume_url.trim() || "/resume.pdf";
+  const cvUrl = "/resume.pdf";
+  const backgroundUrls = hero.backgrounds;
+  const photoUrls = hero.photos;
+  const location = hero.location.trim();
+  const badgeText = hero.badge.trim() || t("hero.available", "Available for freelance & full-time roles");
+  const primaryLabel = hero.primaryLabel.trim() || t("hero.aboutMe", "About Me");
+  const primaryHref = hero.primaryHref.trim() || "#about";
+  const secondaryLabel = hero.secondaryLabel.trim() || t("hero.downloadCv", "Download CV");
+  const secondaryHref = hero.secondaryHref.trim() || cvUrl;
   const initials = initialsOf(displayName) || "ME";
+  const hasPhoto = photoUrls.length > 0;
+
+  const [bgIndex, setBgIndex] = useState(0);
+  const [photoIndex, setPhotoIndex] = useState(0);
+
+  useEffect(() => {
+    setBgIndex(0);
+    if (backgroundUrls.length < 2) return;
+    const timer = setInterval(() => setBgIndex(current => (current + 1) % backgroundUrls.length), 4500);
+    return () => clearInterval(timer);
+  }, [backgroundUrls.length]);
+
+  useEffect(() => {
+    setPhotoIndex(0);
+    if (photoUrls.length < 2) return;
+    const timer = setInterval(() => setPhotoIndex(current => (current + 1) % photoUrls.length), 4000);
+    return () => clearInterval(timer);
+  }, [photoUrls.length]);
+
+  // Dashboard edits land in portfolio_settings; refresh when the visitor comes back to the tab.
+  useEffect(() => {
+    void refreshHeroSettings();
+    const refresh = () => { if (document.visibilityState === "visible") void refreshHeroSettings(); };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
+  }, []);
+
+  const stats = hero.showStats ? [
+    { value: hero.yearsExperience, label: t("about.yearsExperience", "Years Experience") },
+    { value: hero.projectsCompleted, label: t("about.projectsCompleted", "Projects Completed") },
+    { value: hero.technologies, label: t("about.technologies", "Technologies") },
+  ].filter(stat => stat.value.trim()) : [];
 
   return (
-    <section id="hero" className="relative flex min-h-screen items-center overflow-hidden bg-[#05090c] pb-20 pt-32">
+    <section id="hero" className="relative flex min-h-[85vh] items-center overflow-hidden bg-zinc-900 pb-16 pt-24 text-white sm:pb-20 sm:pt-28">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="hero-aura absolute -top-40 right-[-10%] h-[38rem] w-[38rem] rounded-full bg-[#38bdf8]/[0.08] blur-[130px]" />
-        <div className="hero-aura-slow absolute -bottom-48 left-[-8%] h-[34rem] w-[34rem] rounded-full bg-[#38bdf8]/[0.05] blur-[120px]" />
+        <div className="grid-blueprint absolute inset-0 [mask-image:radial-gradient(ellipse_at_50%_35%,#000_10%,transparent_75%)] opacity-70" />
+        <div className="hero-aura absolute -top-40 right-[-10%] h-[38rem] w-[38rem] rounded-full bg-white/[0.12] blur-[130px]" />
+        <div className="hero-aura-slow absolute -bottom-48 left-[-8%] h-[34rem] w-[34rem] rounded-full bg-white/[0.06] blur-[120px]" />
         <div className="absolute inset-0 [mask-image:linear-gradient(to_right,transparent_0%,black_45%,black_80%,rgba(0,0,0,0.6)_100%)]">
-          <HeroBackdrop />
+          {backgroundUrls.length ? (
+            <AnimatePresence initial={false}>
+              <motion.img
+                key={backgroundUrls[Math.min(bgIndex, backgroundUrls.length - 1)]}
+                src={backgroundUrls[Math.min(bgIndex, backgroundUrls.length - 1)]}
+                alt=""
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.1, ease: "easeInOut" }}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </AnimatePresence>
+          ) : <HeroBackdrop />}
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#04090c]/90 via-[#04090c]/30 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/95 via-zinc-900/55 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
       </div>
 
       <div className="container relative z-10 mx-auto px-4">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1fr_auto] lg:gap-16">
-          <div className="max-w-3xl text-left">
-            <motion.div {...fadeUp(0)} className="mb-7">
-              <span className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-[#0a1014]/55 px-4 py-2 text-xs font-medium text-white/80 backdrop-blur-md sm:text-sm">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38bdf8] opacity-60" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#38bdf8]" />
+        <div className="mx-auto grid max-w-5xl items-start gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.75fr)] lg:items-stretch lg:gap-12">
+          <div className="flex h-full w-full flex-col justify-center text-center lg:text-left">
+            {hero.badgeVisible && (
+              <motion.div {...fadeUp(0)} className="mb-4 flex justify-center lg:justify-start">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/80 backdrop-blur-md sm:text-[11px]">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-60" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+                  </span>
+                  {badgeText}
                 </span>
-                {t("hero.available", "Available for freelance & full-time roles")}
-              </span>
-            </motion.div>
+              </motion.div>
+            )}
 
             <motion.h1
-              {...fadeUp(0.1)}
-              className="text-balance text-gold-gradient text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl xl:text-[5.4rem]"
+              {...fadeUp(0.08)}
+              className="font-display text-balance text-[2.1rem] font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl"
             >
               {firstLine || displayName}
               {lastName && (
                 <>
                   <br />
-                  <span>{lastName}</span>
+                  <span className="relative inline-block text-white">
+                    {lastName}
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 1.3, delay: 1, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute -bottom-1.5 left-0 h-[2px] w-full origin-left rounded-full bg-gradient-to-r from-white via-white/70 to-transparent"
+                    />
+                  </span>
                 </>
               )}
             </motion.h1>
 
             {titles.length > 0 && (
               <motion.div
-                {...fadeUp(0.18)}
-                className="mt-4 min-h-[2.4em] overflow-hidden text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-4xl"
+                {...fadeUp(0.16)}
+                className="mt-3 min-h-[1.8em] overflow-hidden text-lg font-semibold tracking-tight text-white sm:text-xl lg:text-2xl"
               >
                 <RotatingTitles titles={titles} />
               </motion.div>
             )}
 
             {intro && (
-              <motion.p {...fadeUp(0.26)} className="mb-9 mt-5 max-w-xl text-base leading-relaxed text-white/65 md:text-lg">
+              <motion.p {...fadeUp(0.24)} className="mx-auto mt-3 line-clamp-3 max-w-lg text-sm leading-relaxed text-white/70 sm:text-base lg:mx-0">
                 {intro}
               </motion.p>
             )}
 
-            <motion.div {...fadeUp(0.34)} className="flex flex-wrap items-center gap-3">
+            <motion.div {...fadeUp(0.32)} className="mt-5 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
               <a
-                href="#about"
-                className="group inline-flex h-12 items-center gap-2 rounded-lg bg-gold px-7 text-xs font-semibold uppercase tracking-[0.18em] text-gold-foreground transition-colors hover:bg-gold/90"
+                href={primaryHref}
+                className="group relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-xl border border-white/20 bg-white px-5 text-[11px] font-bold uppercase tracking-[0.16em] text-black transition-all hover:-translate-y-0.5 hover:bg-white/90"
               >
-                {t("hero.aboutMe", "About Me")}
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                {primaryLabel}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </a>
               <a
-                href={cvUrl}
+                href={secondaryHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex h-12 items-center gap-2 rounded-lg border border-gold/45 bg-transparent px-7 text-xs font-semibold uppercase tracking-[0.18em] text-gold transition-colors hover:border-gold hover:bg-gold/10"
+                className="group relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-xl border border-white/25 bg-transparent px-5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/10"
               >
-                {t("hero.downloadCv", "Download CV")}
-                <Download className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+                {secondaryLabel}
+                <Download className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
               </a>
             </motion.div>
+
+            {stats.length > 0 && (
+              <motion.dl
+                {...fadeUp(0.4)}
+                className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-white/10 pt-4 lg:justify-start"
+              >
+                {stats.map((stat, i) => (
+                  <div key={stat.label} className="flex items-center gap-6">
+                    {i > 0 && <span aria-hidden="true" className="hidden h-7 w-px bg-white/10 sm:block" />}
+                    <div className="flex flex-col-reverse">
+                      <dt className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/45">
+                        {stat.label}
+                      </dt>
+                      <dd className="font-display text-xl font-bold text-white sm:text-2xl">{stat.value}</dd>
+                    </div>
+                  </div>
+                ))}
+              </motion.dl>
+            )}
           </div>
 
-          <motion.div {...fadeUp(0.2)} className="order-first justify-self-center lg:order-none lg:justify-self-end">
-            <div className="relative h-64 w-64 bg-gradient-to-br from-[#bae6fd] via-[#38bdf8] to-[#0284c7] p-[3px] shadow-[0_0_80px_-16px_rgba(56,189,248,0.6)] sm:h-80 sm:w-80 rounded-3xl">
-              <div className="h-full w-full overflow-hidden rounded-[21px] bg-[#0a1014]">
-                {about.avatar_url ? (
-                  <img
-                    src={about.avatar_url}
-                    alt={displayName}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-full w-full items-center justify-center text-5xl font-bold tracking-wide text-[#38bdf8] sm:text-6xl">
-                    {initials}
-                  </span>
-                )}
+          <motion.div
+            {...fadeUp(0.2)}
+            className="order-first w-full lg:order-none lg:h-full lg:max-h-[22rem]"
+          >
+            <div className="relative mx-auto h-56 w-full max-w-[14rem] sm:h-64 sm:max-w-[16rem] lg:mx-0 lg:h-full lg:max-h-[22rem] lg:max-w-none">
+              <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-white/15 blur-3xl" />
+
+              <div className="relative h-full w-full">
+                <div className="hero-ring absolute -inset-[2px] rounded-[1.75rem] opacity-80" />
+                <div className="absolute inset-0 overflow-hidden rounded-[1.75rem] bg-zinc-950">
+                  {hasPhoto ? (
+                    <>
+                      <AnimatePresence initial={false}>
+                        <motion.img
+                          key={photoUrls[photoIndex % photoUrls.length]}
+                          src={photoUrls[photoIndex % photoUrls.length]}
+                          alt={displayName}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.8, ease: "easeInOut" }}
+                          className="absolute inset-0 h-full w-full object-cover object-center"
+                        />
+                      </AnimatePresence>
+                      {photoUrls.length > 1 && (
+                        <div className="absolute right-2.5 top-2.5 z-10 flex gap-1.5">
+                          {photoUrls.map((url, index) => (
+                            <button
+                              key={`${url}-${index}`}
+                              type="button"
+                              onClick={() => setPhotoIndex(index)}
+                              aria-label={`${t("hero.photo", "Photo")} ${index + 1}`}
+                              className={`h-1.5 rounded-full transition-all duration-300 ${index === photoIndex ? "w-4 bg-white" : "w-1.5 bg-white/40 hover:bg-white/70"}`}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.22),transparent_65%)] text-5xl font-extrabold tracking-wide text-white sm:text-6xl">
+                      {initials}
+                    </span>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent" />
+                </div>
+
+                <span className="pointer-events-none absolute inset-0 rounded-[1.75rem] ring-1 ring-inset ring-white/10" />
               </div>
+
+              {location && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6, duration: 0.5 }}
+                  className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-zinc-950/85 px-3 py-1.5 text-[11px] font-medium text-white/80 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md"
+                >
+                  <MapPin className="h-3 w-3 text-white" />
+                  {location}
+                </motion.div>
+              )}
             </div>
           </motion.div>
         </div>
       </div>
+
+      <motion.a
+        href="#about"
+        aria-label={t("hero.scrollDown", "Scroll to content")}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.1, duration: 0.6 }}
+        className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/35 transition-colors hover:text-white/70 lg:flex"
+      >
+        <span>{t("hero.scroll", "Scroll")}</span>
+        <span className="scroll-cue flex h-8 w-8 items-center justify-center rounded-full border border-white/15">
+          <MoveDown className="h-3.5 w-3.5" />
+        </span>
+      </motion.a>
     </section>
   );
 };

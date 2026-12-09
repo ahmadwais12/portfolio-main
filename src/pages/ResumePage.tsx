@@ -8,8 +8,8 @@ const ResumePage = () => (
   <div className="min-h-screen bg-background">
     <Navbar />
     <PageLoader skeleton={<ResumeSkeleton />}>
-      <Resume />
-      <Footer />
+        <Resume standalone />
+        <Footer />
     </PageLoader>
   </div>
 );
