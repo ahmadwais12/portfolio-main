@@ -24,6 +24,7 @@ import {
   UsersRound,
   Sun,
   Moon,
+  Mail,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -64,7 +65,8 @@ const sidebarGroups = [
       { icon: UsersRound, label: "Users", path: "/dashboard/users", description: "Who can access this dashboard" },
       { icon: User, label: "Profile", path: "/dashboard/profile", description: "Your personal details" },
       { icon: Share2, label: "Social Media", path: "/dashboard/social", description: "Links to your profiles" },
-      { icon: Building2, label: "Site Management", path: "/dashboard/site", description: "Website logo and launcher branding" },
+      { icon: Mail, label: "Contact Mail", path: "/dashboard/contact-mail", description: "Set receiver Gmail and send emails" },
+      { icon: Building2, label: "Site Management", path: "/dashboard/site", description: "Splash screen, favicon, and logos" },
     ],
   },
 ];

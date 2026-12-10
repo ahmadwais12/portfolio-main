@@ -34,6 +34,7 @@ import SiteIntro from "./components/SiteIntro";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
 import AnalyticsDashboard from "./pages/dashboard/AnalyticsDashboard";
 import SiteManagement from "./pages/dashboard/SiteManagement";
+import ContactMailManager from "./pages/dashboard/ContactMailManager";
 import "./index.css";
 
 const queryClient = new QueryClient();
@@ -81,6 +82,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="profile" element={<ProfileManager />} />
                 <Route path="users" element={<UsersManager />} />
                 <Route path="site" element={<SiteManagement />} />
+                <Route path="contact-mail" element={<ContactMailManager />} />
                 <Route path="analytics" element={<AnalyticsDashboard />} />
                 <Route path="about" element={<AboutManager />} />
                 <Route path="hero" element={<HeroManager />} />

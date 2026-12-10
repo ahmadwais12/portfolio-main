@@ -24,6 +24,25 @@ function setMeta(name: string, content: string, attribute: "name" | "property" =
   tag.content = content;
 }
 
+function setIconLink(rel: string, href: string | null, sizes?: string) {
+  const selector = sizes
+    ? `link[rel="${rel}"][sizes="${sizes}"]`
+    : `link[rel="${rel}"]:not([sizes])`;
+  let link = document.head.querySelector<HTMLLinkElement>(selector);
+  if (!href) {
+    link?.remove();
+    return;
+  }
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = rel;
+    if (sizes) link.sizes = sizes;
+    document.head.append(link);
+  }
+  link.href = href;
+  link.type = href.endsWith(".svg") ? "image/svg+xml" : href.endsWith(".ico") ? "image/x-icon" : "image/png";
+}
+
 export default function SeoManager() {
   const { pathname } = useLocation();
   const { about } = usePortfolio();
@@ -33,13 +52,10 @@ export default function SeoManager() {
     const pageName = page?.name ?? (pathname.split("/").filter(Boolean).at(-1) || "Page");
     const title = `${pageName === "Home" ? "" : `${pageName} | `}${launcherText || about.full_name || "Portfolio"}`;
     document.title = title;
-    let icon = document.head.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (launcherLogo) {
-      if (!icon) { icon = document.createElement("link"); icon.rel = "icon"; document.head.append(icon); }
-      icon.href = launcherLogo;
-    } else {
-      icon?.remove();
-    }
+    const favicon = launcherLogo.trim() || null;
+    setIconLink("icon", favicon);
+    setIconLink("shortcut icon", favicon);
+    setIconLink("apple-touch-icon", favicon);
     const description = (pageDescriptions[pathname]?.(about.full_name, about.bio.split("\n")[0]) || `${pageName} — ${about.full_name || "portfolio"}`).replace(/\s+/g, " ").slice(0, 300);
     const privateRoute = pathname === "/admin" || pathname.startsWith("/dashboard");
     document.title = title;

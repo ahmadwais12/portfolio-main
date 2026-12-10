@@ -26,6 +26,7 @@ import SeoManager from "./analytics/SeoManager";
 import SiteIntro from "./components/SiteIntro";
 import AnalyticsDashboard from "./pages/dashboard/AnalyticsDashboard";
 import SiteManagement from "./pages/dashboard/SiteManagement";
+import ContactMailManager from "./pages/dashboard/ContactMailManager";
 
 const queryClient = new QueryClient();
 
@@ -58,6 +59,7 @@ const App = () => (
             <Route path="profile" element={<ProfileManager />} />
             <Route path="social" element={<SocialManager />} />
             <Route path="site" element={<SiteManagement />} />
+            <Route path="contact-mail" element={<ContactMailManager />} />
             <Route path="analytics" element={<AnalyticsDashboard />} />
           </Route>
           <Route path="*" element={<NotFound />} />

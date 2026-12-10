@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { usePortfolio } from "@/lib/store";
+import { useSiteSettings } from "@/lib/siteSettings";
 
 const MIN_HOLD = 1500;
 const MAX_HOLD = 3000;
@@ -13,6 +14,7 @@ const SiteIntro = () => {
   const reducedMotion = useReducedMotion();
   const { pathname } = useLocation();
   const { about, status } = usePortfolio();
+  const { splashLogo, websiteLogo, launcherLogo, launcherText } = useSiteSettings();
   const mountedAt = useRef(Date.now());
   const brandShownAt = useRef(0);
   const finishing = useRef(false);
@@ -22,7 +24,8 @@ const SiteIntro = () => {
   const progress = useMotionValue(0);
 
   const isPrivate = pathname.startsWith("/admin") || pathname.startsWith("/dashboard");
-  const brandName = about.full_name.trim();
+  const splashImage = splashLogo.trim() || websiteLogo.trim() || launcherLogo.trim();
+  const brandName = about.full_name.trim() || launcherText.trim();
   const tagline = (about.title || "").split("\n")[0]?.trim();
 
   const beginExit = () => {
@@ -58,8 +61,8 @@ const SiteIntro = () => {
   }, [reducedMotion, isPrivate, leaving]);
 
   useEffect(() => {
-    if (brandName && !brandShownAt.current) brandShownAt.current = Date.now();
-  }, [brandName]);
+    if ((brandName || splashImage) && !brandShownAt.current) brandShownAt.current = Date.now();
+  }, [brandName, splashImage]);
 
   useEffect(() => {
     if (reducedMotion || isPrivate || gone) return;
@@ -100,8 +103,29 @@ const SiteIntro = () => {
         animate={leaving ? { opacity: 0, scale: 1.04, y: -16 } : { opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.75, ease: SOFT_EASE }}
       >
-        <div className="flex h-[76px] w-full flex-col items-center justify-center gap-2 text-center">
-          {brandName ? (
+        <div className="flex w-full flex-col items-center justify-center gap-4 text-center">
+          {splashImage ? (
+            <motion.div
+              className="flex flex-col items-center gap-4"
+              initial={{ opacity: 0, y: 14, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.55, ease: SOFT_EASE, delay: 0.08 }}
+            >
+              <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-background/40 shadow-lg sm:h-28 sm:w-28">
+                <img src={splashImage} alt="" className="h-full w-full object-contain p-2" />
+              </div>
+              {brandName && (
+                <span className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                  {brandName}
+                </span>
+              )}
+              {tagline && (
+                <span className="text-[11px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
+                  {tagline}
+                </span>
+              )}
+            </motion.div>
+          ) : brandName ? (
             <motion.div
               className="flex flex-col items-center gap-2"
               initial={{ opacity: 0, y: 14 }}
@@ -124,6 +148,7 @@ const SiteIntro = () => {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, ease: SOFT_EASE, delay: 0.15 }}
             >
+              <div className="h-24 w-24 animate-pulse rounded-2xl bg-foreground/10" />
               <div className="h-8 w-48 animate-pulse rounded-full bg-foreground/10" />
               <div className="h-2.5 w-28 animate-pulse rounded-full bg-foreground/10" />
             </motion.div>

@@ -2,8 +2,24 @@ import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 
 export type UiTranslations = Record<string, Partial<Record<"en", string>>>;
-export type SiteSettings = { websiteLogo: string; launcherLogo: string; launcherText: string; launcherText_en: string; uiTranslations: UiTranslations };
-const defaults: SiteSettings = { websiteLogo: "", launcherLogo: "", launcherText: "Portfolio", launcherText_en: "Portfolio", uiTranslations: {} };
+export type SiteSettings = {
+  websiteLogo: string;
+  splashLogo: string;
+  launcherLogo: string;
+  launcherText: string;
+  launcherText_en: string;
+  contactEmail: string;
+  uiTranslations: UiTranslations;
+};
+const defaults: SiteSettings = {
+  websiteLogo: "",
+  splashLogo: "",
+  launcherLogo: "",
+  launcherText: "Portfolio",
+  launcherText_en: "Portfolio",
+  contactEmail: "",
+  uiTranslations: {},
+};
 let value = defaults;
 let loaded = false;
 let request: Promise<void> | null = null;
@@ -19,10 +35,15 @@ export function loadSiteSettings() {
     if (!error && data?.extra && typeof data.extra === "object") {
       const extra = data.extra as Record<string, unknown>;
       const launcherText = typeof data.launcher_text_en === "string" && data.launcher_text_en ? data.launcher_text_en : typeof extra.launcherText === "string" && extra.launcherText ? extra.launcherText : defaults.launcherText;
-      publish({ websiteLogo: typeof extra.websiteLogo === "string" && extra.websiteLogo !== "/logo.png" ? extra.websiteLogo : defaults.websiteLogo,
+      publish({
+        websiteLogo: typeof extra.websiteLogo === "string" && extra.websiteLogo !== "/logo.png" ? extra.websiteLogo : defaults.websiteLogo,
+        splashLogo: typeof extra.splashLogo === "string" ? extra.splashLogo : defaults.splashLogo,
         launcherLogo: typeof extra.launcherLogo === "string" && extra.launcherLogo !== "/logo.png" ? extra.launcherLogo : defaults.launcherLogo,
-        launcherText, launcherText_en: launcherText,
-        uiTranslations: extra.uiTranslations && typeof extra.uiTranslations === "object" ? extra.uiTranslations as UiTranslations : {} });
+        launcherText,
+        launcherText_en: launcherText,
+        contactEmail: typeof extra.contactEmail === "string" ? extra.contactEmail : defaults.contactEmail,
+        uiTranslations: extra.uiTranslations && typeof extra.uiTranslations === "object" ? extra.uiTranslations as UiTranslations : {},
+      });
     }
     loaded = true;
   })().finally(() => { request = null; });
