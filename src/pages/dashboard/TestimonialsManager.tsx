@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import PageLoader from '@/components/PageLoader';
 import { TestimonialsManagerSkeleton } from '@/components/Skeletons';
@@ -26,14 +26,19 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import { FileUploadField } from '@/components/FileUploadField';
-import { getTestimonials, saveTestimonials, type TestimonialItem as Testimonial } from '@/lib/store';
+import { getTestimonials, saveTestimonials, usePortfolio, type TestimonialItem as Testimonial } from '@/lib/store';
 import { toast } from 'sonner';
 import { LocalizedField } from '@/components/dashboard/LocalizedField';
 import { localizedValues, type ContentLanguage } from '@/lib/localization';
 
 const TestimonialsManager = () => {
   const [testimonials, setTestimonials] = useState<Testimonial[]>(getTestimonials());
+  const { status: contentStatus, testimonials: storeTestimonials } = usePortfolio();
+  useEffect(() => {
+    if (contentStatus === 'ready') setTestimonials(getTestimonials());
+  }, [contentStatus, storeTestimonials]);
   const [saving, setSaving] = useState(false);
   const persistTestimonials = async (updated: Testimonial[], message: string) => {
     setSaving(true);
@@ -60,6 +65,7 @@ const TestimonialsManager = () => {
     content: '',
     image: '',
     rating: 5,
+    published: true,
   });
   const setLocalized = (field: string, language: ContentLanguage, value: string) => setFormData(current => ({
     ...current,
@@ -69,9 +75,10 @@ const TestimonialsManager = () => {
 
   const handleSave = async () => {
     if (!formData.name?.trim() || !formData.content?.trim()) { toast.error('Name and testimonial content are required'); return; }
+    const payload = { ...formData, published: formData.published !== false } as Testimonial;
     const saved = selectedTestimonial?.id
-      ? await persistTestimonials(testimonials.map(t => t.id === selectedTestimonial.id ? { ...t, ...formData } as Testimonial : t), 'Testimonial updated successfully')
-      : await persistTestimonials([{ ...formData as Testimonial, id: crypto.randomUUID() }, ...testimonials], 'Testimonial created successfully');
+      ? await persistTestimonials(testimonials.map(t => t.id === selectedTestimonial.id ? { ...t, ...payload } : t), 'Testimonial updated successfully')
+      : await persistTestimonials([{ ...payload, id: crypto.randomUUID() }, ...testimonials], 'Testimonial created successfully');
     if (saved) setIsDialogOpen(false);
   };
 
@@ -95,6 +102,7 @@ const TestimonialsManager = () => {
       content: '',
       image: '',
       rating: 5,
+      published: true,
     });
     setIsDialogOpen(true);
   };
@@ -112,7 +120,7 @@ const TestimonialsManager = () => {
   );
 
   return (
-    <PageLoader skeleton={<TestimonialsManagerSkeleton />} delay={600}>
+    <PageLoader skeleton={<TestimonialsManagerSkeleton />}>
     <div className="space-y-6 max-w-7xl mx-auto">
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -285,6 +293,18 @@ const TestimonialsManager = () => {
 
             <div className="space-y-2">
               <LocalizedField label="Testimonial Content" required value={localizedValues(formData, 'content')} onChange={(language, value) => setLocalized('content', language, value)} multiline rows={4} placeholder="Write the testimonial here..." />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/20 px-3 py-3">
+              <div>
+                <Label htmlFor="testimonial-published">Show on website</Label>
+                <p className="text-xs text-muted-foreground">When off, this testimonial stays in the dashboard only.</p>
+              </div>
+              <Switch
+                id="testimonial-published"
+                checked={formData.published !== false}
+                onCheckedChange={(checked) => setFormData(current => ({ ...current, published: checked }))}
+              />
             </div>
           </div>
           <DialogFooter>

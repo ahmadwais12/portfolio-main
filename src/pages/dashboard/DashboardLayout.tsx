@@ -246,20 +246,22 @@ const DashboardLayout = () => {
                         "group relative flex items-center gap-3 overflow-hidden rounded-xl px-2.5 py-2 text-sm transition-colors",
                         compact && "justify-center px-0",
                         isActive
-                          ? "font-semibold text-white shadow-glow"
-                          : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                          ? "font-semibold text-background shadow-glow"
+                          : "text-sidebar-foreground hover:bg-white/[0.06] hover:text-sidebar-accent-foreground dark:hover:bg-white/[0.08]",
                       )}
                     >
                       {isActive && (
                         <motion.span
                           layoutId={mobile ? "sidebar-active-mobile" : "sidebar-active"}
-                          className="absolute inset-0 bg-gradient-primary"
+                          className="absolute inset-0 bg-foreground"
                           transition={{ type: "spring", stiffness: 380, damping: 32 }}
                         />
                       )}
                       <span className={cn(
                         "relative z-10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition-colors",
-                        isActive ? "bg-white/20" : "bg-sidebar-accent/60 text-sidebar-foreground/80 group-hover:bg-primary/15 group-hover:text-primary",
+                        isActive
+                          ? "bg-background/15 text-background"
+                          : "bg-black/[0.04] text-sidebar-foreground/80 group-hover:bg-white/10 group-hover:text-sidebar-accent-foreground dark:bg-white/[0.06]",
                       )}>
                         <Icon className="h-4 w-4" />
                       </span>
@@ -286,7 +288,7 @@ const DashboardLayout = () => {
 
         <div className={cn("flex-shrink-0 border-t border-sidebar-border p-3", compact && "flex flex-col items-center gap-2")}>
           {!compact ? (
-            <div className="mb-2 flex items-center gap-3 rounded-xl bg-sidebar-accent/60 px-3 py-2.5">
+            <div className="mb-2 flex items-center gap-3 rounded-xl border border-sidebar-border bg-black/[0.03] px-3 py-2.5 dark:bg-white/[0.05]">
               <Avatar className="h-9 w-9 flex-shrink-0 border-2 border-primary/30">
                 <AvatarImage src={about.avatar_url} />
                 <AvatarFallback className="bg-gradient-primary text-xs font-semibold text-white">{initials}</AvatarFallback>

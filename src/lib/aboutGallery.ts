@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
+import { cleanMediaList } from "@/lib/utils";
 
 let images: string[] = [];
 let loaded = false;
@@ -15,7 +16,7 @@ export async function loadAboutGallery() {
     const { data, error } = await supabase.from("portfolio_settings").select("extra").eq("id", "main").maybeSingle();
     if (error) return;
     const extra = data?.extra && typeof data.extra === "object" ? data.extra as Record<string, unknown> : {};
-    publish(Array.isArray(extra.aboutImages) ? extra.aboutImages.filter((url): url is string => typeof url === "string" && !!url.trim()) : []);
+    publish(cleanMediaList(extra.aboutImages));
     loaded = true;
   })().finally(() => { pending = null; });
   return pending;
@@ -25,10 +26,11 @@ export async function saveAboutGallery(next: string[]) {
   const { data, error: readError } = await supabase.from("portfolio_settings").select("extra").eq("id", "main").maybeSingle();
   if (readError) throw new Error(readError.message);
   const extra = data?.extra && typeof data.extra === "object" ? data.extra as Record<string, unknown> : {};
-  const { error } = await supabase.from("portfolio_settings").upsert({ id: "main", extra: { ...extra, aboutImages: next } }, { onConflict: "id" });
+  const cleaned = cleanMediaList(next);
+  const { error } = await supabase.from("portfolio_settings").upsert({ id: "main", extra: { ...extra, aboutImages: cleaned } }, { onConflict: "id" });
   if (error) throw new Error(error.message);
   loaded = true;
-  publish(next);
+  publish(cleaned);
 }
 
 export function useAboutGallery() {

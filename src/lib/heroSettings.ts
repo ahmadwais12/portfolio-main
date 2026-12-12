@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
+import { cleanMediaList, cleanMediaUrl } from "@/lib/utils";
 
 export type HeroSettings = {
   badge: string;
@@ -50,9 +51,6 @@ const textFields = [
   "yearsExperience", "projectsCompleted", "technologies",
 ] as const;
 
-const strArray = (value: unknown) =>
-  Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item.trim() !== "") : [];
-
 const toHero = (extra: unknown): HeroSettings => {
   const root = extra && typeof extra === "object" ? extra as Record<string, unknown> : {};
   const row = root.hero && typeof root.hero === "object" ? root.hero as Record<string, unknown> : {};
@@ -60,11 +58,19 @@ const toHero = (extra: unknown): HeroSettings => {
   textFields.forEach(field => { if (typeof row[field] === "string") next[field] = row[field] as string; });
   if (typeof row.badgeVisible === "boolean") next.badgeVisible = row.badgeVisible;
   if (typeof row.showStats === "boolean") next.showStats = row.showStats;
-  next.photos = strArray(row.photos);
-  next.backgrounds = strArray(row.backgrounds);
+  next.photoUrl = cleanMediaUrl(next.photoUrl);
+  next.backgroundImage = cleanMediaUrl(next.backgroundImage);
+  // Keep real links; strip only old bundled files like /resume.pdf or /profile.jpg.
+  const href = next.secondaryHref.trim();
+  next.secondaryHref =
+    href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("http")
+      ? href
+      : cleanMediaUrl(href);
+  next.photos = cleanMediaList(row.photos);
+  next.backgrounds = cleanMediaList(row.backgrounds);
   // Older saves used a single photo/background.
-  if (!next.photos.length && next.photoUrl.trim()) next.photos = [next.photoUrl];
-  if (!next.backgrounds.length && next.backgroundImage.trim()) next.backgrounds = [next.backgroundImage];
+  if (!next.photos.length && next.photoUrl) next.photos = [next.photoUrl];
+  if (!next.backgrounds.length && next.backgroundImage) next.backgrounds = [next.backgroundImage];
   return next;
 };
 

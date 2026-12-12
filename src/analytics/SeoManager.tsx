@@ -86,7 +86,15 @@ export default function SeoManager() {
       ]);
       document.head.append(script);
     }
-    if (!privateRoute) void auditCurrentPage(pathname);
+    if (!privateRoute) {
+      const runAudit = () => { void auditCurrentPage(pathname); };
+      if ("requestIdleCallback" in window) {
+        const id = window.requestIdleCallback(runAudit, { timeout: 5000 });
+        return () => window.cancelIdleCallback(id);
+      }
+      const timer = window.setTimeout(runAudit, 2000);
+      return () => window.clearTimeout(timer);
+    }
   }, [pathname, about, launcherLogo, launcherText]);
   return null;
 }

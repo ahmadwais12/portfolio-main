@@ -4,6 +4,7 @@ import { ArrowRight, Download, MapPin, MoveDown } from "lucide-react";
 import { refreshHeroSettings, useHeroSettings } from "@/lib/heroSettings";
 import { initialsOf } from "@/lib/utils";
 import { useUiText, splitLocalizedList } from "@/lib/localization";
+import { usePortfolio } from "@/lib/store";
 import HeroBackdrop from "@/components/HeroBackdrop";
 
 const RotatingTitles = ({ titles, intervalMs = 3000 }: { titles: string[]; intervalMs?: number }) => {
@@ -46,9 +47,10 @@ const fadeUp = (delay: number) => ({
 
 const Hero = () => {
   const hero = useHeroSettings();
+  const { about } = usePortfolio();
   const t = useUiText();
 
-  const displayName = hero.headline.trim() || "Portfolio";
+  const displayName = hero.headline.trim() || about.full_name.trim() || "Portfolio";
   const headline = displayName;
   const nameParts = headline.split(/\s+/);
   const lastName = nameParts.length > 1 ? nameParts.pop() || "" : "";
@@ -57,7 +59,7 @@ const Hero = () => {
   const titles = splitLocalizedList(hero.roles);
   const intro = hero.intro.trim();
 
-  const cvUrl = "/resume.pdf";
+  const cvUrl = about.resume_url.trim();
   const backgroundUrls = hero.backgrounds;
   const photoUrls = hero.photos;
   const location = hero.location.trim();
@@ -68,6 +70,7 @@ const Hero = () => {
   const secondaryHref = hero.secondaryHref.trim() || cvUrl;
   const initials = initialsOf(displayName) || "ME";
   const hasPhoto = photoUrls.length > 0;
+  const showSecondary = Boolean(secondaryHref);
 
   const [bgIndex, setBgIndex] = useState(0);
   const [photoIndex, setPhotoIndex] = useState(0);
@@ -114,6 +117,9 @@ const Hero = () => {
                 key={backgroundUrls[Math.min(bgIndex, backgroundUrls.length - 1)]}
                 src={backgroundUrls[Math.min(bgIndex, backgroundUrls.length - 1)]}
                 alt=""
+                loading="eager"
+                decoding="async"
+                fetchPriority="low"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -187,15 +193,17 @@ const Hero = () => {
                 {primaryLabel}
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </a>
-              <a
-                href={secondaryHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-xl border border-white/25 bg-transparent px-5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/10"
-              >
-                {secondaryLabel}
-                <Download className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
-              </a>
+              {showSecondary && (
+                <a
+                  href={secondaryHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-xl border border-white/25 bg-transparent px-5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/10"
+                >
+                  {secondaryLabel}
+                  <Download className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
+                </a>
+              )}
             </motion.div>
 
             {stats.length > 0 && (
@@ -235,6 +243,9 @@ const Hero = () => {
                           key={photoUrls[photoIndex % photoUrls.length]}
                           src={photoUrls[photoIndex % photoUrls.length]}
                           alt={displayName}
+                          loading="eager"
+                          decoding="async"
+                          fetchPriority="high"
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}

@@ -53,7 +53,7 @@ export default function ContactMailManager() {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Inbox table is not ready yet. Run the contact_messages SQL migration in Supabase.",
+          : "Unable to load contact messages from Supabase.",
       );
     } finally {
       setLoadingInbox(false);

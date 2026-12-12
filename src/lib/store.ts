@@ -4,6 +4,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 import { localizedText, useContentLanguage } from "@/lib/localization";
+import { cleanMediaUrl } from "@/lib/utils";
 
 export type SocialLinks = {
   github: string;
@@ -67,6 +68,7 @@ export type TestimonialItem = {
   content: string;
   image: string;
   rating: number;
+  published: boolean;
 } & TextTranslations<'name' | 'role' | 'company' | 'content'>;
 
 export type ProjectItem = {
@@ -107,6 +109,7 @@ const defaultSocialLinksBase: Omit<SocialLinkItem, keyof TextTranslations<'label
   { id: 'youtube',    label: 'YouTube',      icon: 'youtube',    sub: 'Watch my videos',    url: '', color: '#ff0033', enabled: true },
   { id: 'tiktok',     label: 'TikTok',       icon: 'tiktok',     sub: 'Short clips',        url: '', color: '#fe2c55', enabled: true },
   { id: 'whatsapp',   label: 'WhatsApp',     icon: 'whatsapp',   sub: 'Chat with me',       url: '', color: '#25d366', enabled: true },
+  { id: 'phone',      label: 'Phone',        icon: 'phone',      sub: 'Call me',            url: '', color: '#22c55e', enabled: true },
   { id: 'telegram',   label: 'Telegram',     icon: 'telegram',   sub: 'Message me',         url: '', color: '#2aabee', enabled: true },
   { id: 'discord',    label: 'Discord',      icon: 'discord',    sub: 'Join my server',     url: '', color: '#5865f2', enabled: true },
   { id: 'reddit',     label: 'Reddit',       icon: 'reddit',     sub: 'My discussions',     url: '', color: '#ff4500', enabled: true },
@@ -193,15 +196,15 @@ const toAbout = (row: Row | null): AboutData => {
     ...localized(row, 'location'), ...localized(row, 'years_experience'), ...localized(row, 'projects_completed'), ...localized(row, 'technologies'),
     full_name: str(row.full_name_en) || str(row.full_name), title: str(row.title_en) || str(row.title), bio: str(row.bio_en) || str(row.bio), email: str(row.email_en) || str(row.email), phone: str(row.phone_en) || str(row.phone),
     location: str(row.location_en) || str(row.location), years_experience: str(row.years_experience_en) || str(row.years_experience), projects_completed: str(row.projects_completed_en) || str(row.projects_completed),
-    technologies: str(row.technologies_en) || str(row.technologies), resume_url: str(row.resume_url), avatar_url: str(row.avatar_url),
+    technologies: str(row.technologies_en) || str(row.technologies), resume_url: cleanMediaUrl(row.resume_url), avatar_url: cleanMediaUrl(row.avatar_url),
     social_links: { ...emptyAbout.social_links, ...social },
   } as AboutData;
 };
 const toResume = (r: Row): ResumeItem => ({ id: str(r.id), type: (r.type as ResumeItem["type"]) || "work", ...localized(r, 'title'), ...localized(r, 'organization'), ...localized(r, 'period'), ...localized(r, 'description'), ...localized(r, 'type_label'), title: str(r.title_en) || str(r.title), organization: str(r.organization_en) || str(r.organization), period: str(r.period_en) || str(r.period), description: str(r.description_en) || str(r.description), type_label_en: str(r.type_label_en) || str(r.type) || 'work' } as ResumeItem);
 const toSkill = (r: Row): SkillItem => ({ id: str(r.id), ...localized(r, 'name'), ...localized(r, 'category'), name: str(r.name_en) || str(r.name), category: str(r.category), level: Number(r.level) || 0 } as SkillItem);
 const toService = (r: Row): ServiceItem => ({ id: str(r.id), icon: str(r.icon), ...localized(r, 'title'), ...localized(r, 'description'), ...localizedList(r, 'features'), title: str(r.title_en) || str(r.title), description: str(r.description_en) || str(r.description), features: strList(r.features_en).length ? strList(r.features_en) : strList(r.features) } as ServiceItem);
-const toTestimonial = (r: Row): TestimonialItem => ({ id: str(r.id), ...localized(r, 'name'), ...localized(r, 'role'), ...localized(r, 'company'), ...localized(r, 'content'), name: str(r.name_en) || str(r.name), role: str(r.role_en) || str(r.role), company: str(r.company_en) || str(r.company), content: str(r.content_en) || str(r.content), image: str(r.image), rating: r.rating == null ? 5 : Number(r.rating) } as TestimonialItem);
-const toProject = (r: Row): ProjectItem => ({ id: str(r.id), ...localized(r, 'title'), ...localized(r, 'description'), ...localized(r, 'long_description'), ...localized(r, 'category'), ...localizedList(r, 'tags'), title: str(r.title_en) || str(r.title), description: str(r.description_en) || str(r.description), long_description: str(r.long_description_en) || str(r.long_description), category: str(r.category) || "web", tags: strList(r.tags_en).length ? strList(r.tags_en) : strList(r.tags), image: str(r.image), favorite: Boolean(r.favorite), github_url: str(r.github_url), demo_url: str(r.demo_url) } as ProjectItem);
+const toTestimonial = (r: Row): TestimonialItem => ({ id: str(r.id), ...localized(r, 'name'), ...localized(r, 'role'), ...localized(r, 'company'), ...localized(r, 'content'), name: str(r.name_en) || str(r.name), role: str(r.role_en) || str(r.role), company: str(r.company_en) || str(r.company), content: str(r.content_en) || str(r.content), image: cleanMediaUrl(r.image), rating: r.rating == null ? 5 : Number(r.rating), published: r.published !== false } as TestimonialItem);
+const toProject = (r: Row): ProjectItem => ({ id: str(r.id), ...localized(r, 'title'), ...localized(r, 'description'), ...localized(r, 'long_description'), ...localized(r, 'category'), ...localizedList(r, 'tags'), title: str(r.title_en) || str(r.title), description: str(r.description_en) || str(r.description), long_description: str(r.long_description_en) || str(r.long_description), category: str(r.category) || "web", tags: strList(r.tags_en).length ? strList(r.tags_en) : strList(r.tags), image: cleanMediaUrl(r.image), favorite: Boolean(r.favorite), github_url: str(r.github_url), demo_url: str(r.demo_url) } as ProjectItem);
 const toSocial = (r: Row): SocialLinkItem => ({ id: str(r.id), ...localized(r, 'label'), ...localized(r, 'sub'), label: str(r.label_en) || str(r.label), sub: str(r.sub_en) || str(r.sub), icon: str(r.icon), url: str(r.url), color: str(r.color), enabled: Boolean(r.enabled) } as SocialLinkItem);
 
 // Default platforms always appear in the dashboard; saved rows override them and custom rows are kept.
@@ -271,30 +274,41 @@ function startPortfolioSync() {
   };
   const scheduleRefresh = () => {
     if (portfolioRefreshTimer) clearTimeout(portfolioRefreshTimer);
-    portfolioRefreshTimer = setTimeout(refresh, 250);
+    portfolioRefreshTimer = setTimeout(refresh, 1200);
   };
 
-  window.addEventListener("focus", refresh);
-  document.addEventListener("visibilitychange", refresh);
+  // Avoid hammering Supabase on every quick tab focus; only refresh after idle return.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") scheduleRefresh();
+  });
 
-  const contentTables = [
-    "portfolio_profile",
-    "portfolio_resume_items",
-    "portfolio_skills",
-    "portfolio_services",
-    "portfolio_testimonials",
-    "portfolio_projects",
-    "portfolio_social_links",
-  ];
-  let channel = supabase.channel("portfolio-content-sync");
-  for (const table of contentTables) {
-    channel = channel.on(
-      "postgres_changes",
-      { event: "*", schema: "public", table },
-      scheduleRefresh,
-    );
+  const bootRealtime = () => {
+    const contentTables = [
+      "portfolio_profile",
+      "portfolio_resume_items",
+      "portfolio_skills",
+      "portfolio_services",
+      "portfolio_testimonials",
+      "portfolio_projects",
+      "portfolio_social_links",
+    ];
+    let channel = supabase.channel("portfolio-content-sync");
+    for (const table of contentTables) {
+      channel = channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table },
+        scheduleRefresh,
+      );
+    }
+    channel.subscribe();
+  };
+
+  // Defer realtime until the first paint settles so initial load stays fast.
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(() => bootRealtime(), { timeout: 4000 });
+  } else {
+    window.setTimeout(bootRealtime, 2500);
   }
-  channel.subscribe();
 }
 
 /** Subscribes the component to portfolio content and starts the first load. */
@@ -302,8 +316,9 @@ export function usePortfolio(): PortfolioSnapshot {
   const state = useSyncExternalStore(subscribe, () => snapshot, () => snapshot);
   const language = useContentLanguage();
   useEffect(() => {
-    startPortfolioSync();
     if (snapshot.status === "idle") void loadPortfolio();
+    const deferSync = window.setTimeout(() => startPortfolioSync(), 1500);
+    return () => window.clearTimeout(deferSync);
   }, []);
   const localizedList = (row: object, field: string, base: string[]) => {
     const value = (row as Row)[`${field}_${language}`];
@@ -382,7 +397,16 @@ export async function saveServices(items: ServiceItem[]) {
 }
 
 export async function saveTestimonials(items: TestimonialItem[]) {
-  await replaceTable("portfolio_testimonials", items, i => ({ name: i.name_en || i.name, role: i.role_en || i.role, company: i.company_en || i.company || "", content: i.content_en || i.content, ...textTranslationValues(i, ['name', 'role', 'company', 'content']), image: i.image ?? "", rating: Math.max(0, Math.min(5, Math.round(i.rating ?? 5))) }));
+  await replaceTable("portfolio_testimonials", items, i => ({
+    name: i.name_en || i.name,
+    role: i.role_en || i.role,
+    company: i.company_en || i.company || "",
+    content: i.content_en || i.content,
+    ...textTranslationValues(i, ['name', 'role', 'company', 'content']),
+    image: i.image ?? "",
+    rating: Math.max(0, Math.min(5, Math.round(i.rating ?? 5))),
+    published: i.published !== false,
+  }));
   setSnapshot({ testimonials: items });
 }
 

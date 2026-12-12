@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
+import { cleanMediaList } from "@/lib/utils";
 
 /** Ordered gallery image URLs per project id. Stored in portfolio_settings.extra. */
 export type ProjectGalleries = Record<string, string[]>;
@@ -9,8 +10,7 @@ const toGalleries = (extra: unknown): ProjectGalleries => {
   const row = root.projectGalleries && typeof root.projectGalleries === "object" ? root.projectGalleries as Record<string, unknown> : {};
   const next: ProjectGalleries = {};
   Object.entries(row).forEach(([id, urls]) => {
-    if (!Array.isArray(urls)) return;
-    const list = urls.filter((url): url is string => typeof url === "string" && url.trim() !== "");
+    const list = cleanMediaList(urls);
     if (list.length && id.trim()) next[id] = list;
   });
   return next;
@@ -40,10 +40,15 @@ export async function saveProjectGalleries(galleries: ProjectGalleries) {
   const { data, error: readError } = await supabase.from("portfolio_settings").select("extra").eq("id", "main").maybeSingle();
   if (readError) throw new Error(readError.message);
   const extra = data?.extra && typeof data.extra === "object" ? data.extra as Record<string, unknown> : {};
-  const { error } = await supabase.from("portfolio_settings").upsert({ id: "main", extra: { ...extra, projectGalleries: galleries } }, { onConflict: "id" });
+  const cleaned: ProjectGalleries = {};
+  Object.entries(galleries).forEach(([id, urls]) => {
+    const list = cleanMediaList(urls);
+    if (list.length && id.trim()) cleaned[id] = list;
+  });
+  const { error } = await supabase.from("portfolio_settings").upsert({ id: "main", extra: { ...extra, projectGalleries: cleaned } }, { onConflict: "id" });
   if (error) throw new Error(error.message);
   loaded = true;
-  publish(galleries);
+  publish(cleaned);
 }
 
 export const getProjectGalleries = () => value;

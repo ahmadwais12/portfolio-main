@@ -29,7 +29,7 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <PageLoader skeleton={<NotFoundSkeleton />} delay={400}>
+    <PageLoader skeleton={<NotFoundSkeleton />}>
       <div className="min-h-screen bg-background flex items-center justify-center p-4 relative overflow-hidden">
         {/* Ambient blobs */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">

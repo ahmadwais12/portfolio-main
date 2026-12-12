@@ -114,7 +114,7 @@ const ServicesManager = () => {
   );
 
   return (
-    <PageLoader skeleton={<ServicesManagerSkeleton />} delay={600}>
+    <PageLoader skeleton={<ServicesManagerSkeleton />}>
     <div className="space-y-6 max-w-7xl mx-auto">
       <motion.div
         initial={{ opacity: 0, y: -20 }}

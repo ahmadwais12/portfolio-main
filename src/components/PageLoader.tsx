@@ -12,14 +12,17 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
  * Keeps the real page mounted underneath a skeleton overlay, then cross-fades
- * the skeleton away so content appears with a soft, unhurried transition
- * instead of a sudden swap.
+ * the skeleton away once portfolio content is ready.
  */
-const PageLoader = ({ skeleton, children, delay = 800 }: PageLoaderProps) => {
-  const [waiting, setWaiting] = useState(true);
+const PageLoader = ({ skeleton, children, delay = 0 }: PageLoaderProps) => {
+  const [waiting, setWaiting] = useState(delay > 0);
   const { status } = usePortfolio();
 
   useEffect(() => {
+    if (delay <= 0) {
+      setWaiting(false);
+      return;
+    }
     const t = setTimeout(() => setWaiting(false), delay);
     return () => clearTimeout(t);
   }, [delay]);
@@ -31,8 +34,8 @@ const PageLoader = ({ skeleton, children, delay = 800 }: PageLoaderProps) => {
     <div className="relative">
       <motion.div
         initial={false}
-        animate={{ opacity: showSkeleton ? 0 : 1, y: showSkeleton ? 16 : 0 }}
-        transition={{ duration: 1.1, ease: EASE, delay: showSkeleton ? 0 : 0.15 }}
+        animate={{ opacity: showSkeleton ? 0 : 1, y: showSkeleton ? 8 : 0 }}
+        transition={{ duration: 0.35, ease: EASE }}
       >
         {children}
       </motion.div>
@@ -46,7 +49,7 @@ const PageLoader = ({ skeleton, children, delay = 800 }: PageLoaderProps) => {
             initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.75, ease: "easeInOut" }}
+            transition={{ duration: 0.28, ease: "easeOut" }}
           >
             {skeleton}
           </motion.div>

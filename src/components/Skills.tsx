@@ -1,43 +1,32 @@
 import { useMemo, useState } from "react";
 import { Code2, Search, X } from "lucide-react";
-import { usePortfolio, type SkillItem } from "@/lib/store";
+import { usePortfolio } from "@/lib/store";
 import { EmptyState, SectionHeader } from "@/components/SectionHeader";
 import { useUiText } from "@/lib/localization";
 import SectionViewAll from "@/components/SectionViewAll";
 import { SkillChip } from "@/components/SkillChip";
 
-const FALLBACK_SKILLS: Array<Pick<SkillItem, "name" | "category">> = [
-  { name: "HTML5", category: "Frontend" },
-  { name: "CSS3", category: "Frontend" },
-  { name: "JavaScript", category: "Frontend" },
-  { name: "TypeScript", category: "Frontend" },
-  { name: "React", category: "Frontend" },
-  { name: "Next.js", category: "Frontend" },
-  { name: "Tailwind CSS", category: "Frontend" },
-  { name: "Node.js", category: "Backend" },
-  { name: "Express.js", category: "Backend" },
-  { name: "Laravel", category: "Backend" },
-  { name: "PHP", category: "Backend" },
-  { name: "Python", category: "Backend" },
-  { name: "MySQL", category: "DB" },
-  { name: "PostgreSQL", category: "DB" },
-  { name: "MongoDB", category: "DB" },
-  { name: "Git", category: "Tools" },
-  { name: "Docker", category: "Tools" },
-  { name: "Figma", category: "Design" },
-  { name: "Flutter", category: "Mobile" },
-  { name: "React Native", category: "Mobile" },
-  { name: "Firebase", category: "Backend" },
-  { name: "Supabase", category: "Backend" },
-  { name: "AWS", category: "Tools" },
-  { name: "Postman", category: "Tools" },
-];
+/** Lightweight text chip for marquees — avoids CDN icon storms (skills × rows × copies). */
+const MarqueeChip = ({ name }: { name: string }) => (
+  <span className="inline-flex shrink-0 items-center rounded-full border border-border/70 bg-card/70 px-4 py-2 text-sm font-semibold text-foreground/90 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.5)] backdrop-blur-sm">
+    {name}
+  </span>
+);
 
 const MarqueeRow = ({ items, duration, reverse = false }: { items: string[]; duration: number; reverse?: boolean }) => (
   <div className="marquee relative overflow-hidden py-1.5">
     <div className="mask-edges">
-      <div className={`flex w-max ${reverse ? "marquee-track-reverse" : "marquee-track"}`} style={{ animationDuration: `${duration}s` }}>
-        {[0, 1].map((copy) => <div key={copy} className="flex shrink-0 items-center gap-4 pr-4">{items.map((name, index) => <SkillChip key={`${copy}-${name}-${index}`} name={name} />)}</div>)}
+      <div
+        className={`flex w-max will-change-transform ${reverse ? "marquee-track-reverse" : "marquee-track"}`}
+        style={{ animationDuration: `${duration}s` }}
+      >
+        {[0, 1].map(copy => (
+          <div key={copy} className="flex shrink-0 items-center gap-4 pr-4">
+            {items.map((name, index) => (
+              <MarqueeChip key={`${copy}-${name}-${index}`} name={name} />
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   </div>
@@ -63,19 +52,27 @@ const Skills = ({ standalone = false }: { standalone?: boolean }) => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [query, setQuery] = useState("");
 
-  const entries = useMemo(() => {
-    const source = skills.length ? skills : FALLBACK_SKILLS;
-    return source.map((skill) => ({ name: skill.name.trim(), category: skill.category.trim() || "Other" })).filter((skill) => skill.name);
-  }, [skills]);
-  const names = useMemo(() => entries.map((skill) => skill.name), [entries]);
+  const entries = useMemo(
+    () =>
+      skills
+        .map(skill => ({ name: skill.name.trim(), category: skill.category.trim() || "Other" }))
+        .filter(skill => skill.name),
+    [skills],
+  );
+  const names = useMemo(() => entries.map(skill => skill.name), [entries]);
   const rows = useMemo(() => splitRows(names), [names]);
-  const categories = useMemo(() => ["All", ...new Set(entries.map((skill) => skill.category))], [entries]);
-  const filteredEntries = useMemo(() => entries.filter((skill) => {
-    const matchesCategory = activeCategory === "All" || skill.category === activeCategory;
-    const matchesQuery = skill.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
-    return matchesCategory && matchesQuery;
-  }), [entries, activeCategory, query]);
-  const categoryCount = (category: string) => category === "All" ? entries.length : entries.filter((skill) => skill.category === category).length;
+  const categories = useMemo(() => ["All", ...new Set(entries.map(skill => skill.category))], [entries]);
+  const filteredEntries = useMemo(
+    () =>
+      entries.filter(skill => {
+        const matchesCategory = activeCategory === "All" || skill.category === activeCategory;
+        const matchesQuery = skill.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+        return matchesCategory && matchesQuery;
+      }),
+    [entries, activeCategory, query],
+  );
+  const categoryCount = (category: string) =>
+    category === "All" ? entries.length : entries.filter(skill => skill.category === category).length;
 
   return (
     <section id="skills" className="relative overflow-hidden py-20 sm:py-24">
@@ -91,7 +88,11 @@ const Skills = ({ standalone = false }: { standalone?: boolean }) => {
 
       <div className="container relative mx-auto px-4">
         {names.length === 0 ? (
-          <EmptyState icon={Code2} title={t("skills.emptyTitle", "No skills yet")} description={t("skills.emptyDescription", "Skills added from the dashboard will appear here.")} />
+          <EmptyState
+            icon={Code2}
+            title={t("skills.emptyTitle", "No skills yet")}
+            description={t("skills.emptyDescription", "Skills added from the dashboard will appear here.")}
+          />
         ) : standalone ? (
           <div className="mx-auto mt-2 max-w-6xl sm:mt-4">
             <div className="rounded-2xl border border-border/70 bg-card/60 p-4 shadow-[0_18px_45px_-32px_rgba(0,0,0,0.45)] backdrop-blur-sm sm:p-5">
@@ -101,25 +102,53 @@ const Skills = ({ standalone = false }: { standalone?: boolean }) => {
                   <input
                     type="search"
                     value={query}
-                    onChange={(event) => setQuery(event.target.value)}
+                    onChange={event => setQuery(event.target.value)}
                     placeholder="Search technologies..."
                     aria-label="Search technologies"
                     className="h-11 w-full rounded-xl border border-border/70 bg-background/80 pl-10 pr-10 text-sm outline-none transition focus:border-gold/60 focus:ring-2 focus:ring-gold/15"
                   />
-                  {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"><X className="h-4 w-4" /></button>}
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => setQuery("")}
+                      aria-label="Clear search"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
                 </label>
-              <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1" aria-label="Filter technologies by category">
-                {categories.map((category) => {
-                  const selected = activeCategory === category;
-                  return <button key={category} type="button" aria-pressed={selected} onClick={() => setActiveCategory(category)} className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-all ${selected ? "border-foreground bg-foreground text-background shadow-sm" : "border-border/70 bg-background/70 text-muted-foreground hover:border-gold/40 hover:bg-gold/10 hover:text-foreground"}`}><span>{category}</span><span className={`text-xs ${selected ? "text-background/70" : "text-muted-foreground/70"}`}>{categoryCount(category)}</span></button>;
-                })}
-              </div>
+                <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1" aria-label="Filter technologies by category">
+                  {categories.map(category => {
+                    const selected = activeCategory === category;
+                    return (
+                      <button
+                        key={category}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setActiveCategory(category)}
+                        className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-all ${
+                          selected
+                            ? "border-foreground bg-foreground text-background shadow-sm"
+                            : "border-border/70 bg-background/70 text-muted-foreground hover:border-gold/40 hover:bg-gold/10 hover:text-foreground"
+                        }`}
+                      >
+                        <span>{category}</span>
+                        <span className={`text-xs ${selected ? "text-background/70" : "text-muted-foreground/70"}`}>
+                          {categoryCount(category)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
             {filteredEntries.length ? (
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filteredEntries.map((skill, index) => <SkillChip key={`${skill.category}-${skill.name}-${index}`} name={skill.name} fullWidth />)}
+                {filteredEntries.map((skill, index) => (
+                  <SkillChip key={`${skill.category}-${skill.name}-${index}`} name={skill.name} fullWidth />
+                ))}
               </div>
             ) : (
               <div className="mt-5 rounded-2xl border border-dashed border-border/70 bg-card/40 px-6 py-12 text-center">

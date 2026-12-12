@@ -10,15 +10,26 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { getAbout, getSocialLinks, saveAbout, saveSocialLinks, type SocialLinkItem } from '@/lib/store';
-import { getSocialIcon, rgba } from '@/lib/socials';
+import { getSocialIcon, normalizeSocialHref, rgba } from '@/lib/socials';
 import { toast } from 'sonner';
 import { LocalizedField } from '@/components/dashboard/LocalizedField';
 import { localizedValues, type ContentLanguage } from '@/lib/localization';
 
+const seedPhoneFromProfile = (links: SocialLinkItem[]): SocialLinkItem[] => {
+  const about = getAbout();
+  const phone = (about.phone_en || about.phone || '').trim();
+  if (!phone) return links;
+  return links.map((item) =>
+    item.id === 'phone' && !item.url.trim()
+      ? { ...item, url: phone.startsWith('tel:') ? phone : `tel:${phone.replace(/[^\d+]/g, '') || phone}` }
+      : item,
+  );
+};
+
 const SocialManager = () => {
   const [saving, setSaving] = useState(false);
   const [query, setQuery] = useState('');
-  const [items, setItems] = useState<SocialLinkItem[]>(() => getSocialLinks());
+  const [items, setItems] = useState<SocialLinkItem[]>(() => seedPhoneFromProfile(getSocialLinks()));
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -40,8 +51,11 @@ const SocialManager = () => {
       // keep the legacy profile socials in sync (Hero + Profile cards read them)
       const about = getAbout();
       const url = (id: string) => items.find((i) => i.id === id)?.url.trim() ?? '';
+      const phoneUrl = url('phone');
+      const phoneDigits = phoneUrl.replace(/^tel:/i, '').trim();
       await saveAbout({
         ...about,
+        ...(phoneDigits ? { phone: phoneDigits, phone_en: phoneDigits } : {}),
         social_links: {
           github: url('github') || about.social_links.github,
           linkedin: url('linkedin') || about.social_links.linkedin,
@@ -58,7 +72,7 @@ const SocialManager = () => {
   };
 
   const resetToDefaults = () => {
-    setItems(getSocialLinks());
+    setItems(seedPhoneFromProfile(getSocialLinks()));
     toast.info('Reloaded saved links');
   };
 
@@ -105,7 +119,7 @@ const SocialManager = () => {
           <Input
             value={item.url}
             onChange={(e) => update(item.id, { url: e.target.value })}
-            placeholder="https://..."
+            placeholder={item.id === 'phone' ? 'tel:+1234567890' : 'https://...'}
             className="glass-card border-0 pl-9"
           />
         </div>
@@ -129,9 +143,9 @@ const SocialManager = () => {
 
           {filled && (
             <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={normalizeSocialHref(item)}
+              target={item.id === 'phone' ? undefined : '_blank'}
+              rel={item.id === 'phone' ? undefined : 'noopener noreferrer'}
               className="flex items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-primary"
             >
               Open <ExternalLink className="h-3 w-3" />
@@ -143,7 +157,7 @@ const SocialManager = () => {
   };
 
   return (
-    <PageLoader skeleton={<SocialManagerSkeleton />} delay={600}>
+    <PageLoader skeleton={<SocialManagerSkeleton />}>
       <div className="space-y-6 max-w-7xl mx-auto">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center gap-2 mb-1">
@@ -211,12 +225,13 @@ const SocialManager = () => {
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 gap-3">
                 {items.filter((i) => i.enabled && i.url.trim()).map((item) => {
                   const Icon = getSocialIcon(item.icon);
+                  const href = normalizeSocialHref(item);
                   return (
                     <a
                       key={item.id}
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={href}
+                      target={item.id === 'phone' ? undefined : '_blank'}
+                      rel={item.id === 'phone' ? undefined : 'noopener noreferrer'}
                       className="group flex flex-col items-center gap-2 rounded-xl border p-3 transition-all duration-300 hover:-translate-y-1"
                       style={{
                         borderColor: rgba(item.color, 0.25),

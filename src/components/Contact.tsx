@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
-import { ArrowUpRight, FileUp, Mail, MapPin, MessageSquare, Phone, Send, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, FileText, Mail, MapPin, MessageSquare, Paperclip, Phone, Send, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { SectionHeader } from "@/components/SectionHeader";
@@ -155,48 +155,71 @@ const Contact = () => {
                   />
                 </motion.div>
 
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {t("contact.attachment", "Attachment")}
-                  </label>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="gap-2"
-                      onClick={() => fileRef.current?.click()}
-                    >
-                      <FileUp className="h-4 w-4" />
-                      {t("contact.chooseFile", "Choose file")}
-                    </Button>
-                    <input
-                      ref={fileRef}
-                      type="file"
-                      className="hidden"
-                      accept={contactAttachmentAccept}
-                      onChange={e => handleAttachment(e.target.files?.[0])}
-                    />
-                    {attachment ? (
-                      <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-border/70 bg-background/50 px-3 py-1.5 text-sm">
-                        <span className="truncate">{attachment.name}</span>
-                        <button
-                          type="button"
-                          aria-label={t("contact.removeAttachment", "Remove attachment")}
-                          className="rounded-full p-0.5 text-muted-foreground hover:text-destructive"
-                          onClick={() => {
-                            setAttachment(null);
-                            if (fileRef.current) fileRef.current.value = "";
-                          }}
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        {t("contact.attachmentHint", "Images, PDF, Word, Excel, PowerPoint · max 10MB")}
-                      </p>
-                    )}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {t("contact.attachment", "Attachment")}
+                      <span className="ml-1.5 font-normal normal-case tracking-normal text-muted-foreground/70">
+                        ({t("contact.optional", "optional")})
+                      </span>
+                    </label>
+                    <span className="hidden text-[10px] text-muted-foreground/70 sm:inline">
+                      {t("contact.attachmentFormats", "IMG · PDF · DOC · XLS · PPT · 10MB")}
+                    </span>
                   </div>
+
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    className="hidden"
+                    accept={contactAttachmentAccept}
+                    onChange={e => handleAttachment(e.target.files?.[0])}
+                  />
+
+                  {attachment ? (
+                    <div className="flex h-10 items-center gap-2 rounded-xl border border-gold/35 bg-gold/[0.06] px-2.5">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-gold/15 text-gold">
+                        <FileText className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground/90">
+                        {attachment.name}
+                      </span>
+                      <button
+                        type="button"
+                        className="shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
+                        onClick={() => fileRef.current?.click()}
+                      >
+                        {t("contact.changeFile", "Change")}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t("contact.removeAttachment", "Remove attachment")}
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => {
+                          setAttachment(null);
+                          if (fileRef.current) fileRef.current.value = "";
+                        }}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      className="group flex h-10 w-full items-center gap-2.5 rounded-xl border border-dashed border-border/70 bg-background/30 px-2.5 text-left transition-colors hover:border-gold/45 hover:bg-gold/[0.04]"
+                    >
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border/60 bg-background/50 text-muted-foreground transition-colors group-hover:border-gold/40 group-hover:text-gold">
+                        <Paperclip className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground transition-colors group-hover:text-foreground/80">
+                        {t("contact.attachFile", "Attach a file")}
+                      </span>
+                      <span className="shrink-0 rounded-md bg-foreground/[0.06] px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-foreground/70 transition-colors group-hover:bg-gold/15 group-hover:text-gold">
+                        {t("contact.browse", "Browse")}
+                      </span>
+                    </button>
+                  )}
                 </div>
 
                 <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>

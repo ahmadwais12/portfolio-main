@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
+import { cleanMediaUrl } from "@/lib/utils";
 
 export type UiTranslations = Record<string, Partial<Record<"en", string>>>;
 export type SiteSettings = {
@@ -36,9 +37,9 @@ export function loadSiteSettings() {
       const extra = data.extra as Record<string, unknown>;
       const launcherText = typeof data.launcher_text_en === "string" && data.launcher_text_en ? data.launcher_text_en : typeof extra.launcherText === "string" && extra.launcherText ? extra.launcherText : defaults.launcherText;
       publish({
-        websiteLogo: typeof extra.websiteLogo === "string" && extra.websiteLogo !== "/logo.png" ? extra.websiteLogo : defaults.websiteLogo,
-        splashLogo: typeof extra.splashLogo === "string" ? extra.splashLogo : defaults.splashLogo,
-        launcherLogo: typeof extra.launcherLogo === "string" && extra.launcherLogo !== "/logo.png" ? extra.launcherLogo : defaults.launcherLogo,
+        websiteLogo: cleanMediaUrl(extra.websiteLogo),
+        splashLogo: cleanMediaUrl(extra.splashLogo),
+        launcherLogo: cleanMediaUrl(extra.launcherLogo),
         launcherText,
         launcherText_en: launcherText,
         contactEmail: typeof extra.contactEmail === "string" ? extra.contactEmail : defaults.contactEmail,

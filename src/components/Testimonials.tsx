@@ -33,7 +33,8 @@ const TestimonialAvatar = ({ item }: { item: { image: string; name: string } }) 
 };
 
 const Testimonials = () => {
-  const { testimonials } = usePortfolio();
+  const { testimonials: allTestimonials } = usePortfolio();
+  const testimonials = allTestimonials.filter(item => item.published !== false);
   const t = useUiText();
   const sectionRef = useRef<HTMLDivElement>(null);
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start", duration: 38 });

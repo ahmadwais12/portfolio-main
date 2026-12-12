@@ -1,6 +1,8 @@
 import { supabase } from "@/lib/supabase";
 import { assertContactAttachment, uploadPortfolioFile } from "@/lib/uploads";
 
+const CONTACT_TABLE = "portfolio_contact_messages";
+
 export type ContactPayload = {
   name: string;
   email: string;
@@ -17,6 +19,8 @@ export type ContactMessageRow = {
   message: string;
   attachment_url: string | null;
   attachment_name: string | null;
+  recipient_email: string | null;
+  status: string;
   created_at: string;
 };
 
@@ -98,7 +102,7 @@ export async function sendContactMessage(recipientEmail: string, payload: Contac
     throw new Error(message);
   }
 
-  const { error: storeError } = await supabase.from("contact_messages").insert({
+  const { error: storeError } = await supabase.from(CONTACT_TABLE).insert({
     name: payload.name.trim(),
     email: payload.email.trim(),
     subject: payload.subject.trim(),
@@ -106,9 +110,12 @@ export async function sendContactMessage(recipientEmail: string, payload: Contac
     attachment_url: attachmentUrl,
     attachment_name: attachmentName,
     recipient_email: to,
+    status: "new",
+    read_at: null,
+    handled_by: null,
   });
   if (storeError) {
-    console.warn("contact_messages insert skipped:", storeError.message);
+    console.warn("portfolio_contact_messages insert skipped:", storeError.message);
   }
 
   return { attachmentUrl, attachmentName };
@@ -116,8 +123,8 @@ export async function sendContactMessage(recipientEmail: string, payload: Contac
 
 export async function listContactMessages(): Promise<ContactMessageRow[]> {
   const { data, error } = await supabase
-    .from("contact_messages")
-    .select("id,name,email,subject,message,attachment_url,attachment_name,created_at")
+    .from(CONTACT_TABLE)
+    .select("id,name,email,subject,message,attachment_url,attachment_name,recipient_email,status,created_at")
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) throw new Error(error.message);

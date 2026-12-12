@@ -209,7 +209,7 @@ const ProjectsManager = () => {
   };
 
   return (
-    <PageLoader skeleton={<ProjectsManagerSkeleton />} delay={600}>
+    <PageLoader skeleton={<ProjectsManagerSkeleton />}>
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header Section */}
       <motion.div

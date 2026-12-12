@@ -196,7 +196,7 @@ const DashboardHome = () => {
   const recentVisits = (analytics?.recent ?? []).slice(0, 6);
 
   return (
-    <PageLoader skeleton={<DashboardHomeSkeleton />} delay={600}>
+    <PageLoader skeleton={<DashboardHomeSkeleton />}>
       <div className="space-y-6 max-w-7xl mx-auto">
         {/* Welcome Banner */}
         <motion.div

@@ -69,7 +69,7 @@ const ResumeManager = () => {
   const openDelete = (item: ResumeItem) => { setSelected(item); setIsDeleteOpen(true); };
 
   return (
-    <PageLoader skeleton={<ResumeManagerSkeleton />} delay={600}>
+    <PageLoader skeleton={<ResumeManagerSkeleton />}>
     <div className="space-y-6 max-w-7xl mx-auto">
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
         <div>

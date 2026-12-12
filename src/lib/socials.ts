@@ -2,7 +2,7 @@
 // both by the dashboard "Social Media" page and the public portfolio.
 
 import type { ComponentType, CSSProperties } from "react";
-import { Globe } from "lucide-react";
+import { Globe, Phone } from "lucide-react";
 import {
   SiGithub,
   SiLinkedin,
@@ -36,6 +36,7 @@ export const socialIcons: Record<string, SocialIconComponent> = {
   youtube: SiYoutube,
   tiktok: SiTiktok,
   whatsapp: SiWhatsapp,
+  phone: Phone,
   telegram: SiTelegram,
   discord: SiDiscord,
   reddit: SiReddit,
@@ -47,6 +48,20 @@ export const socialIcons: Record<string, SocialIconComponent> = {
   spotify: SiSpotify,
   leetcode: SiLeetcode,
 };
+
+/** Normalize phone / social URLs so tel: and http links both work on the site. */
+export function normalizeSocialHref(item: Pick<SocialLinkItem, "id" | "icon" | "url">): string {
+  const raw = item.url.trim();
+  if (!raw) return "";
+  if (raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("mailto:") || raw.startsWith("tel:")) {
+    return raw;
+  }
+  if (item.id === "phone" || item.icon === "phone") {
+    const digits = raw.replace(/[^\d+]/g, "");
+    return digits ? `tel:${digits}` : "";
+  }
+  return raw;
+}
 
 export const getSocialIcon = (key: string): SocialIconComponent => socialIcons[key] || Globe;
 

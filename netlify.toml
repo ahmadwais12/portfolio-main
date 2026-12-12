@@ -1,0 +1,26 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+  VITE_SITE_URL = "https://ahmad-wais.netlify.app"
+  VITE_SUPABASE_URL = "https://qoqyzhepjnjavnjnlonk.supabase.co"
+  VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY = "sb_publishable_qn5O8hYUOZ9JSOMVaknByg_t_rxOA64"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

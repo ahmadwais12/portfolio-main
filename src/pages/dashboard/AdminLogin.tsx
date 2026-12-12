@@ -100,7 +100,7 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
   }, [email, password, isLoading, onLogin]);
 
   return (
-    <PageLoader skeleton={<AdminLoginSkeleton />} delay={500}>
+    <PageLoader skeleton={<AdminLoginSkeleton />}>
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center p-4">
       {/* Background decorative elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
